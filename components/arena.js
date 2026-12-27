@@ -50,7 +50,7 @@ export default function Arena() {
     if (ready.current || !state) return;
     ready.current = true;
     const pa = params.get("a"), pb = params.get("b"), top = state.bots.map(x => String(x.vid));
-    const first = pa || top[0] || "", second = pb || top.find(x => x !== first) || "";
+    const first = pa || top[0] || "", second = pb || top.find(x => x !== first) || first;
     const s = params.get("seed") || randomSeed();
     setA(first); setB(second); setSeed(s);
     if (pa && pb && params.get("duel")) {

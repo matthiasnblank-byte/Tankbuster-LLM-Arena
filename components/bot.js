@@ -18,14 +18,14 @@ export default function Bot({ id }) {
   const de = (v, d = 1) => v.toLocaleString("de-DE", { maximumFractionDigits: d });
   return (
     <>
-      <section className="intro"><div><h1>{bot.name}</h1><p>{[bot.house ? "Hausbot" : bot.author && "von " + bot.author, bot.model && "gebaut von " + bot.model, `Version ${versions[0].number}`].filter(Boolean).join(" · ")}</p></div>
+      <section className="intro"><div><h1>{bot.name}</h1><p>{[bot.house ? "Vergleichsgegner" : bot.author && "von " + bot.author, bot.model && "gebaut von " + bot.model, `Version ${versions[0].number}`].filter(Boolean).join(" · ")}</p></div>
         {me && state.bots.length > 1 && <Link className="btn primary" href={`/arena?a=${me.vid}&b=${state.bots.find(b => b.vid !== me.vid).vid}`}>Zum Freundschaftsspiel</Link>}</section>
       {me && played > 0 ? <section className="panel pad"><dl className="facts">
         {[["Platz", me.rank + " von " + state.bots.length], ["Elo", num(me.elo) + " ±" + me.pm], ["Bilanz", `${me.w}/${me.d}/${me.l}`], ["Punktequote", pct(me.rate)],
           ["Trefferquote", s.shots ? pct(s.hits / s.shots) : "–"], ["Bandentreffer", num(s.bank)], ["Eigentreffer", num(s.self)], ["Rechenzeit", de(s.ms, 2) + " ms"]]
           .map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>{s.faults > 0 && <p className="notice">{count(s.faults, "Duell", "Duelle")} durch einen Bot-Fehler verloren. Fahre über die roten Felder unten, um den Grund zu sehen.</p>}</section>
-        : <p className="notice good">Die ersten Spiele laufen. Die Werte erscheinen gleich.</p>}
+        : <p className="notice good">{state?.bots.length === 1 ? "Noch keine Spiele. Sobald ein weiterer Bot antritt, geht es los." : "Die ersten Spiele laufen. Die Werte erscheinen gleich."}</p>}
 
       <section className="panel pad" style={{ marginTop: 16 }}><div className="head"><h2>Alle Duelle</h2><span className="muted" style={{ fontSize: 14 }}>Grün gewonnen, dunkel verloren, sandfarben Remis. Ein Klick spielt das Duell ab.</span></div>
         {groups.length ? groups.map(list => {

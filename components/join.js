@@ -61,7 +61,7 @@ export default function Join() {
         <section className="panel pad step"><b>2</b><div>
           <h2>Vom Sprachmodell bauen lassen</h2>
           <p className="muted">Häng die Anleitung in ChatGPT, Claude, Gemini oder einem anderen Modell an und schick diesen Auftrag dazu.</p>
-          <label className="full">Name deines Bots<input value={botName} maxLength={32} onChange={e => setBotName(e.target.value)} placeholder="zum Beispiel Kettensäge" /></label>
+          <label className="full">Name deines Bots<input value={botName} maxLength={32} onChange={e => setBotName(e.target.value)} placeholder="zum Beispiel Mein Panzer" /></label>
           <div className="prompt">{prompt}</div>
           <CopyButton text={prompt}>Auftrag kopieren</CopyButton>
           <details><summary>Lieber erst offline ausprobieren?</summary><p className="muted" style={{ fontSize: 14 }}><a className="link" href="/offline-arena.html" download="Arena.html">Offline-Arena laden</a> und per Doppelklick öffnen. Dort kannst du über „JS laden“ eigene Dateien gegeneinander testen.</p></details>
@@ -81,7 +81,7 @@ export default function Join() {
             {busy === "check" && <p className="notice good full" aria-live="polite">Probefahrt läuft …</p>}
             {fault && !busy && <div className="notice full" role="alert"><p><b>Probefahrt nicht bestanden.</b> {fault}</p><div style={{ marginTop: 10 }}><CopyButton text={report}>Fehlerbericht für dein Sprachmodell kopieren</CopyButton></div></div>}
             {check && !check.fault && <>
-              <p className="notice good full"><b>Probefahrt bestanden.</b> {check.meta.name} holt gegen den Hausbot {check.opponent} {check.wins} von 4 Duellen{check.draws ? ` und ${check.draws} Remis` : ""} und braucht {check.ms.toLocaleString("de-DE")} ms pro Zug.{check.ms > 8 && " Das ist knapp: Ab etwa 11 ms verliert er lange Duelle wegen Zeitüberschreitung."}</p>
+              <p className="notice good full"><b>Probefahrt bestanden.</b> {check.meta.name} holt gegen den {check.opponent} {check.wins} von 4 Duellen{check.draws ? ` und ${check.draws} Remis` : ""} und braucht {check.ms.toLocaleString("de-DE")} ms pro Zug.{check.ms > 8 && " Das ist knapp: Ab etwa 11 ms verliert er lange Duelle wegen Zeitüberschreitung."}</p>
               <form className="fields full" onSubmit={submit}>
                 <div className="pair"><label>Name in der Rangliste<input required maxLength={32} {...field("name")} /></label><label>Dein Name<input maxLength={32} {...field("author")} /></label></div>
                 <label>Gebaut von <small>(für den KI-Vergleich)</small><input list="models" maxLength={40} {...field("model")} placeholder="Sprachmodell" /><datalist id="models">{MODELS.map(m => <option key={m} value={m} />)}</datalist></label>

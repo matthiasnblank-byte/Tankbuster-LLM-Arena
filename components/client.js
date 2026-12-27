@@ -80,7 +80,7 @@ export function Problem({ error }) {
       <ol>
         <li>Öffne dein Projekt auf vercel.com und wähle oben <b>Storage</b>.</li>
         <li>Klicke auf <b>Create Database</b>, wähle <b>Neon</b> (Postgres) und verbinde sie mit diesem Projekt.</li>
-        <li>Starte unter <b>Deployments</b> einen <b>Redeploy</b>. Tabellen und Hausbots legt die Arena selbst an.</li>
+        <li>Starte unter <b>Deployments</b> einen <b>Redeploy</b>. Tabellen und Standardbot legt die Arena selbst an.</li>
       </ol>
     </section>
   );

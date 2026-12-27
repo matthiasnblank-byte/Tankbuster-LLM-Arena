@@ -32,7 +32,7 @@ export default function Player({ replay, autoPlay = true, onEnd, message, loadin
     const draw = createPainter(canvas.current);
     let raf, before = performance.now(), heard = Math.floor(pos.current);
     const frame = now => {
-      const dt = Math.min(0.1, (now - before) / 1000); before = now;
+      const dt = Math.max(0, Math.min(0.1, (now - before) / 1000)); before = now; // Der erste Zeitstempel kann vor dem Start liegen.
       if (playing && !ended.current) {
         pos.current = Math.min(last, pos.current + dt * HZ * speed);
         const t = Math.floor(pos.current);

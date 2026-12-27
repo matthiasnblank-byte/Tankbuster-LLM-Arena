@@ -1,10 +1,11 @@
+// Einziger mitgelieferter Bot: Vergleichsgegner für die Probefahrt und fester Bezugspunkt der Rangliste.
 TankArena.register({
   apiVersion: 1,
-  name: "Orbit",
+  name: "Standardbot",
   version: "1.0",
   create: function (ctx) {
-    function demoBrain(ctx,style){
-      const arena=ctx.arena,R=ctx.rules, orbit=style==="orbit",step=20;
+    function brain(ctx){
+      const arena=ctx.arena,R=ctx.rules,step=20;
       const cols=Math.floor(arena.width/step),rows=Math.floor(arena.height/step);
       const walls=arena.walls,pad=R.tankRadius+2;
       const pts=Array.from({length:cols*rows},(_,i)=>({x:(i%cols+.5)*step,y:(Math.floor(i/cols)+.5)*step}));
@@ -37,15 +38,15 @@ TankArena.register({
           while(route.length && Math.hypot(route[0].x-a.x,route[0].y-a.y)<10)route.shift();
           const next=route[0]||b;x=next.x-a.x;y=next.y-a.y;
         }else{
-          route=[];const dir=Math.sin(s.time*(orbit?.68:.46)+phase)>=0?1:-1;
-          const radial=Math.max(-1,Math.min(1,(d-(orbit?198:122))/74));
-          x=radial*dx/d-dir*dy/d*(orbit?1:.48);y=radial*dy/d+dir*dx/d*(orbit?1:.48);
+          route=[];const dir=Math.sin(s.time*.68+phase)>=0?1:-1;
+          const radial=Math.max(-1,Math.min(1,(d-198)/74));
+          x=radial*dx/d-dir*dy/d*1;y=radial*dy/d+dir*dx/d*1;
           if(!clearPoint(a.x+x*22,a.y+y*22)){x=radial*dx/d+dir*dy/d;y=radial*dy/d-dir*dx/d;}
         }
-        const len=Math.hypot(x,y)||1,aim=Math.atan2(dy+b.vy*(orbit?.18:.06),dx+b.vx*(orbit?.18:.06));
+        const len=Math.hypot(x,y)||1,aim=Math.atan2(dy+b.vy*.18,dx+b.vx*.18);
         return {move:{x:x/len,y:y/len},aim,fire:seen && Math.cos(aim-a.turretAngle)>.96};
       };
     }
-    return demoBrain(ctx, "orbit");
+    return brain(ctx);
   }
 });

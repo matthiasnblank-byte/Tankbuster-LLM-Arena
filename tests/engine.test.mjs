@@ -4,10 +4,12 @@ import fs from "node:fs";
 import * as Engine from "../engine/engine.mjs";
 import { playDuels, inspectBot, cleanSource } from "../lib/sandbox.js";
 
-const bot = n => fs.readFileSync(new URL(`../bots/${n}.js`, import.meta.url), "utf8");
+const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const standard = read("bots/Standardbot.js");
+// Das Beispiel aus der Anleitung ist zugleich der einfache Testgegner und muss deshalb immer funktionieren.
+const example = /```javascript\n([\s\S]*?)```/.exec(read("public/bot-anleitung.md"))[1];
 const wrap = body => `TankArena.register({apiVersion:1,name:"T",version:"1",create:function(ctx){${body}}});`;
 const idle = "return {move:{x:0,y:0},aim:0,fire:false};";
-const rookie = bot("Rookie");
 
 test("Physik ist identisch zur Offline-Arena", () => {
   const html = fs.readFileSync(new URL("../public/offline-arena.html", import.meta.url), "utf8");
@@ -25,7 +27,7 @@ test("Physik ist identisch zur Offline-Arena", () => {
 });
 
 test("Duelle sind deterministisch und in Teilstücken identisch", async () => {
-  const src = [bot("Vektor"), bot("Bandit")];
+  const src = [example, standard];
   const strip = rs => rs.map(({ duel: { ms, ...d } }) => d);
   const all = strip(await playDuels(src, 7, 0, 4));
   const parts = strip([...(await playDuels(src, 7, 0, 1)), ...(await playDuels(src, 7, 1, 4))]);
@@ -37,12 +39,12 @@ test("Duelle sind deterministisch und in Teilstücken identisch", async () => {
 });
 
 test("Markdown-Zaun wird entfernt, Metadaten gelesen", async () => {
-  assert.deepEqual(await inspectBot(cleanSource("```js\n" + rookie + "\n```")), { name: "Rookie", version: "1.0" });
+  assert.deepEqual(await inspectBot(cleanSource("```js\n" + example + "\n```")), { name: "Beispiel", version: "1.0" });
 });
 
 test("Fehlerhafte Dateien liefern verständliche Meldungen", async () => {
   await assert.rejects(inspectBot("const a = ;"), /Zeile 1/);
-  const [{ duel }] = await playDuels([wrap("return function(s){\n\n return gibtsnicht; }"), rookie], 1, 0, 1);
+  const [{ duel }] = await playDuels([wrap("return function(s){\n\n return gibtsnicht; }"), example], 1, 0, 1);
   assert.match(duel.faults[0], /gibtsnicht is not defined \(Zeile 3\)/);
   await assert.rejects(inspectBot("1+1"), /register/);
   await assert.rejects(inspectBot("while(true){}"), /Zeitlimit/);
@@ -56,7 +58,7 @@ test("Endlosschleife, falsche Aktion und Speicherbombe verlieren nur das Duell",
     ["return function(s){ const a=[]; for(;;) a.push(new Array(1e5).fill(s.tick)); }", /Prozess abgebrochen|Zeitlimit/],
     ["return function(s){ (function f(){ Promise.resolve().then(f); })(); " + idle + " }", /Zeitlimit|abgebrochen/],
   ]) {
-    const [{ duel }] = await playDuels([rookie, wrap(body)], 1, 0, 1);
+    const [{ duel }] = await playDuels([example, wrap(body)], 1, 0, 1);
     assert.equal(duel.w, 0, body);
     assert.match(duel.faults[1], re);
     assert.equal(duel.faults[0], null);
@@ -72,7 +74,7 @@ test("Bots erreichen weder Prozess noch Netzwerk noch Umgebung", async () => {
     try { TankArena.register.constructor("return process")(); bad.push("ctor2"); } catch (e) {}
     if (bad.length) throw Error("LECK " + bad.join());
     return function(s){ ${idle} }`;
-  const [{ duel }] = await playDuels([wrap(probe), rookie], 1, 0, 1);
+  const [{ duel }] = await playDuels([wrap(probe), example], 1, 0, 1);
   assert.equal(duel.faults, undefined);
 });
 
@@ -91,6 +93,6 @@ test("Selbst nach einem Kontext-Ausbruch bleiben Dateien, Prozesse und Umgebung 
     });
     let n = 0;
     return function(s){ if (n++ === 3) throw Error("FUND " + globalThis.found); ${idle} }`;
-  const [{ duel }] = await playDuels([wrap(probe), rookie], 1, 0, 1);
+  const [{ duel }] = await playDuels([wrap(probe), example], 1, 0, 1);
   assert.match(duel.faults[0], /FUND nichts/);
 });

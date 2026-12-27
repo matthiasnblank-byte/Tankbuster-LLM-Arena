@@ -5,13 +5,14 @@ Lass ein Sprachmodell einen Panzer programmieren und schick ihn gegen die Bots d
 - **Mitmachen:** Anleitung laden, einem Sprachmodell geben, JS-Datei hochladen. Eine Probefahrt meldet Fehler sofort, samt fertigem Fehlerbericht für das Sprachmodell.
 - **Rangliste:** Jeder Bot spielt automatisch zehn Duelle gegen jeden anderen. Daraus entsteht eine Elo-Wertung, bei der die Reihenfolge der Spiele keine Rolle spielt.
 - **Arena:** Duelle in Echtzeit bis 8× ansehen oder bis zu 100 Duelle im Schnelldurchlauf simulieren. Jedes Duell hat einen teilbaren Link.
-- **Extras:** Highlights auf der Startseite, Auszeichnungen, direkter Vergleich, KI-Vergleich nach Sprachmodell, vier Hausbots zum Warmwerden, Offline-Arena.
+- **Extras:** Highlights auf der Startseite, Bestwerte, direkter Vergleich, KI-Vergleich nach Sprachmodell, Offline-Arena.
+- **Standardbot:** Der einzige mitgelieferte Bot. Er dient als Gegner für die Probefahrt und als Vergleich in der Rangliste.
 
 ## Auf Vercel veröffentlichen
 
 1. [Projekt auf Vercel importieren](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fmatthiasnblank-byte%2FTankbuster-LLM-Arena) und **Deploy** klicken. Einstellungen bleiben, wie sie sind.
 2. Im Projekt unter **Storage** eine **Neon**-Datenbank (Postgres) anlegen und verbinden.
-3. Unter **Deployments** einmal **Redeploy** auslösen. Tabellen und Hausbots entstehen beim ersten Aufruf von selbst.
+3. Unter **Deployments** einmal **Redeploy** auslösen. Tabellen und Standardbot entstehen beim ersten Aufruf von selbst.
 
 Ob alles läuft, zeigt `/api/health`. Dort müssen `database` und `sandbox` auf `true` stehen.
 
@@ -39,7 +40,7 @@ Ohne `DATABASE_URL` läuft eine eingebettete Datenbank im Ordner `.data`. Tests:
 | `components/` | Oberfläche, Replay-Player, Spielfeldgrafik |
 | `engine/` | Spielphysik und der Sandbox-Prozess, in dem Bots laufen |
 | `lib/` | Datenbank, Liga, Wertung, Start der Sandbox |
-| `bots/` | Hausbots |
+| `bots/` | Standardbot |
 | `public/` | Bot-Anleitung und Offline-Arena |
 | `tests/` | Tests für Physik, Sandbox und Wertung |
 
