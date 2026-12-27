@@ -1,0 +1,13 @@
+node_modules
+.next
+.data
+.vercel
+.env*
+!.env.example
+.DS_Store
+next-env.d.ts
+.claude
+# Lokale Originale. Die Offline-Arena liegt als public/offline-arena.html im Repo,
+# die für die Web-App angepasste Anleitung als public/bot-anleitung.md.
+/Arena.html
+/Bot-Anleitung.md

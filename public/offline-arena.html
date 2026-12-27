@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: blob: 'unsafe-inline'; worker-src blob:; child-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#10201e">
+<title>Ricochet · Panzerarena</title>
+<style>:root{color-scheme:dark;--bg:#101b19;--panel:#192725;--edge:#35443e;--line:#34433d;--lime:#d7f46a;--text:#f3f3e9;--muted:#acb9af;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:"Inter","Helvetica Neue",Arial,sans-serif;--blue:#88bfff;--red:#ff9b7c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 47% 5%,#1a2923 0,transparent 62%),var(--bg);color:var(--text);font:16px/1.45 var(--sans);min-height:100vh}
+button,input,select{font:inherit}
+button,a,input,select,summary{outline-offset:4px}
+:focus-visible{outline:2px solid var(--lime)}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.46}
+button{color:inherit}
+[hidden]{display:none!important}
+i[data-icon]{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;font-style:normal}
+i[data-icon] svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top{background:#101a18;border-bottom:1px solid #354139}
+.top-in,main{width:min(1440px,100%);margin:0 auto;padding-inline:clamp(18px,3.6vw,64px)}
+.top-in{height:70px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-family:"Archivo Black","Arial Black",var(--sans);font-size:23px;font-weight:900;letter-spacing:-1.2px;font-style:italic;line-height:1}
+.brandmark{display:grid;grid-template-columns:repeat(3,6px);gap:3px;transform:skew(-17deg);height:25px;align-items:center;margin-inline:3px 2px}
+.brandmark i{display:block;background:var(--lime);height:23px}.brandmark i:first-child{height:13px;align-self:end}.brandmark i:last-child{height:15px;align-self:start}
+.brand-sub{padding-left:14px;border-left:1px solid #4e594d;color:#b8c5b7;font:700 11px/1.2 var(--mono);letter-spacing:.12em}
+nav{height:100%;display:flex;align-items:stretch;margin-left:clamp(15px,4vw,68px);gap:19px}
+.navlink{display:flex;align-items:center;gap:8px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);text-decoration:none;font-weight:600;font-size:.91rem;padding:2px 2px 0}
+.navlink i[data-icon]{width:16px;height:16px}.navlink.current{color:var(--lime);border-bottom-color:var(--lime)}.navlink:hover{color:var(--text)}
+.local{margin-left:auto;display:flex;align-items:center;gap:8px;color:#b6c6b7;font:12px var(--mono)}
+.local i{width:7px;height:7px;border-radius:50%;background:#b6dba2}
+main{padding-bottom:44px;scroll-margin-top:10px}
+.intro{display:flex;align-items:end;justify-content:space-between;padding:clamp(23px,2.8vw,39px) 0 21px}
+.kicker,.eyelabel,.slot-tag,.ledger-label{font-family:var(--mono);font-weight:650}
+.kicker{display:flex;align-items:center;gap:7px;color:var(--lime);font-size:11.5px;letter-spacing:.13em}
+.kicker i[data-icon]{width:16px;height:16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(37px,4.3vw,62px);line-height:1.03;letter-spacing:-.06em;font-weight:750;margin-top:6px}
+.record{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #526047;color:#d3e2bb;background:#253126;border-radius:20px;font:650 12px var(--mono);align-self:center}
+.record-square{width:7px;height:7px;background:var(--lime);border-radius:50%}.record[data-state=running] .record-square{animation:pulse 1.45s ease infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #d7f46a25}}
+.layout{display:grid;grid-template-columns:minmax(0,2.58fr) minmax(274px,.98fr);gap:16px;align-items:start}
+.panel{border:1px solid var(--edge);border-radius:14px;background:var(--panel);box-shadow:0 9px 28px #07151118}
+.arena-card{overflow:hidden;min-width:0}
+.field-head{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px clamp(14px,1.6vw,24px);background:#1c2b27}
+.map-head,.match-hud,.section-head,.bot-name,.bot-top,.bot-bottom,.bot-actions,.replay,.results-head,.guide-actions{display:flex;align-items:center}
+.map-head{gap:11px;min-width:0}
+.map-icon{width:37px;height:37px;border:1px solid #52634a;display:grid;place-items:center;border-radius:8px;background:#2b392a;color:var(--lime)}
+.map-icon i[data-icon]{width:20px;height:20px}
+.eyelabel{font-size:10.5px;letter-spacing:.13em;color:#b4c1ae;line-height:1.3}
+.map-head h2{font-size:19px;line-height:1.12;letter-spacing:-.035em;margin-top:3px}
+.match-hud{gap:clamp(9px,1.5vw,23px)}.match-hud strong{font:600 17px/1.25 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}.match-hud small{color:#879682;font-size:12px}
+.time-block{border-left:1px solid var(--line);padding-left:clamp(9px,1.4vw,22px)}.time-block strong{color:#e4efba}
+.iconbutton,.subbutton,.load,.forget,.seedwrap button{border:1px solid #47574f;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--text);border-radius:7px}
+.iconbutton{height:36px;width:36px;flex:none}.iconbutton:hover:enabled,.subbutton:hover:enabled,.load:hover:enabled,.forget:hover:enabled,.seedwrap button:hover:enabled{background:#405148;border-color:#778571}
+.field{position:relative;background:#d4d5bc;isolation:isolate}
+#field{display:block;width:100%;aspect-ratio:5/3;height:auto;touch-action:manipulation}
+.field-toast{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 15px;border-radius:6px;color:#f5f8e8;background:#1b2826f3;box-shadow:0 2px 9px #15222235;max-width:92%;font:600 13px/1.45 var(--mono);text-align:center;pointer-events:none}
+.replay{gap:9px;padding:13px clamp(12px,1.6vw,22px);background:#1b2926;min-height:65px;flex-wrap:wrap}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--lime);color:#172015;background:var(--lime);padding:9px 15px;min-height:38px;border-radius:7px;font-size:14px;line-height:1.3;font-weight:750}
+.primary:hover:enabled{background:#e6ff8c;border-color:#e6ff8c}.primary i[data-icon]{width:15px;height:15px}
+.restart{width:37px;height:37px}
+.speed{margin-left:auto;display:flex;align-items:center;padding:3px;gap:2px;background:#131f1c;border:1px solid #35483c;border-radius:7px}
+.speed>i[data-icon]{width:15px;height:15px;margin:0 4px;color:#b9c6b6}
+.speed button{background:transparent;color:#aebdad;font:650 12px var(--mono);padding:6px 8px;border:1px solid transparent;border-radius:4px;min-width:30px}
+.speed button[aria-pressed=true]{color:#e4f2d0;background:#3b4a3b;border-color:#53644c}
+.speed button:hover{color:#fff}
+.setup{padding:clamp(14px,1.45vw,21px)}
+.section-head{gap:9px}.section-head>i{color:#bfceaa}
+.section-head h2,.modal h2{font-size:20px;font-weight:700;letter-spacing:-.035em;line-height:1.2}
+.botcard{--team:var(--blue);background:#20312f;border:1px solid #3b4b47;border-left:3px solid var(--team);border-radius:8px;padding:11px 12px 9px;margin-top:13px}
+.botcard.red{--team:var(--red);background:#2b302b;border-color:#494c42;border-left-color:var(--team)}
+.bot-top,.bot-bottom{justify-content:space-between;gap:6px}
+.slot-tag{font-size:11px;letter-spacing:.10em;color:var(--team)}
+.type{font:11px var(--mono);color:#d1d8cd;border:1px solid #546359;border-radius:4px;padding:2px 6px;line-height:1.2}
+.bot-name{gap:6px;min-height:53px}.portrait{width:54px;height:40px;flex:none;margin-left:-3px}
+.bot-name>div{min-width:0}.bot-name strong{display:block;font-size:clamp(18px,1.6vw,25px);letter-spacing:-.045em;line-height:1.12;overflow-wrap:anywhere}
+.bot-name small{display:block;color:#bbcabf;font:11.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.health{display:flex;align-items:center;gap:3px}
+.health::before{content:"TP";font:10px var(--mono);color:#bbc5b8;margin-right:3px}
+.health b{width:11px;height:5px;background:var(--team);border-radius:1px}.health b.empty{background:#46534c}
+.bot-actions{gap:5px}
+.load{background:#17231e88;color:#e4e9df;padding:4px 8px;font:600 12px var(--sans)}
+.load i[data-icon]{width:13px;height:13px}.forget{font-size:16px;height:25px;width:25px}
+.settings{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.settings h3{font-size:16px;letter-spacing:-.02em}
+.settings-row{display:grid;grid-template-columns:.73fr 1fr;gap:9px;margin-top:9px}
+.settings-row label{display:block;min-width:0;color:#c2cebf;font-size:13px}
+.settings-row select,.seedwrap{display:flex;width:100%;height:35px;border:1px solid #4a594f;background:#14221c;color:#f0f3e8;border-radius:6px;margin-top:3px}
+.settings-row select{padding:0 25px 0 9px;appearance:none;background:#16231f linear-gradient(45deg,transparent 50%,#bdc9b6 50%) calc(100% - 13px) 52%/5px 5px no-repeat}
+.settings-row select,.seedwrap input{font:600 14px var(--mono)}
+.seedwrap input{background:transparent;border:none;color:var(--text);width:100%;padding:0 4px 0 8px;min-width:0}.seedwrap button{border:0;width:31px;flex:none;color:#b6c4ae}.seedwrap button i{width:16px;height:16px}
+.pair-hint{display:flex;align-items:center;gap:6px;color:#adbcac;margin-top:10px;font-size:12px}.pair-hint i[data-icon]{width:15px;height:15px}
+.side{display:grid;gap:14px;align-content:start;min-width:0}
+.score-panel{padding:clamp(14px,1.45vw,21px)}
+.results{position:relative;margin-top:16px;padding:0 clamp(14px,2vw,26px)}.results>.subbutton{position:absolute;right:clamp(14px,2vw,26px);top:9px}
+.results>details{border:0}.results>details>summary{width:calc(100% - 125px);min-height:51px;font-size:16px}
+.subbutton{padding:6px 10px;font:600 12px var(--sans);min-height:31px}.subbutton i[data-icon]{width:14px;height:14px}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,.65fr) minmax(0,1fr);align-items:start;margin:15px 0 12px;color:var(--text)}
+.team,.ties{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:650;min-width:0}
+.team .team-label{display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%}.team span:not(.score-dot){overflow-wrap:anywhere;line-height:1.2}
+.team b,.ties b{font:700 28px/1 var(--mono)}.team-a b{color:var(--blue)}.team-b b{color:var(--red)}
+.score-dot{width:6px;height:6px;flex:none;background:var(--blue);border-radius:1px}.team-b .score-dot{background:var(--red)}
+.ties{border-inline:1px solid var(--line);color:#c1caba;font-weight:500}.ties b{color:#d5dccd}
+.ledger{display:flex;gap:8px;align-items:center;margin:0}.ledger-label{color:#b3c0af;font-size:11.5px;white-space:nowrap}
+.markers{display:flex;gap:3px;flex:1}.markers span{height:6px;background:#3c4c42;flex:1;border-radius:2px}.markers span.a{background:var(--blue)}.markers span.b{background:var(--red)}.markers span.draw{background:#d7d7bd}.markers span.active{background:var(--lime)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-size:14px;font-weight:650;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:13px 0}
+summary::-webkit-details-marker{display:none}summary>span{display:flex;align-items:center;gap:8px}summary i{color:#b4c2af}details[open]>summary>i{transform:rotate(180deg)}
+#emptyResult,.guide-body p,.guide-body li{color:#c1cdc0}.results #emptyResult{font-size:14px;margin:0 0 14px}
+#tableWrap{overflow:auto;margin-bottom:12px}table{width:100%;border-collapse:collapse;white-space:nowrap;font:13px/1.45 var(--mono);text-align:left}
+td,th{padding:8px 10px 8px 0;border-top:1px solid var(--line)}th{font-weight:500;color:#adb9ae;font-size:12px}.won-a{color:var(--blue)}.won-b{color:var(--red)}
+.message{border:1px solid #8c7455;border-radius:8px;background:#352f25;color:#ffe4b1;padding:10px 13px;margin-top:12px;font-size:14px;white-space:pre-line}
+.modal{width:min(680px,calc(100% - 24px));max-height:85dvh;padding:0;border:1px solid #52654e;border-radius:15px;background:#1c2b25;color:var(--text);box-shadow:0 20px 80px #0008}
+.modal::backdrop{background:#07110ed1}.modal-top{padding:20px 22px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.modal h2{font-size:30px;margin-top:3px}
+.guide-body{padding:18px 22px}.guide-body h3{font-size:17px;letter-spacing:-.015em;margin:0 0 8px}
+.guide-body ol{padding-left:23px;margin:5px 0 19px}.guide-body li{padding-left:3px;margin-bottom:5px}.guide-body li::marker{color:var(--lime);font-weight:bold}
+code{font: .92em var(--mono);color:#e2efa9}.guide-actions{gap:8px;margin:15px 0;flex-wrap:wrap}.guide-actions .subbutton{min-height:38px}
+#guideText{font:13px/1.65 var(--mono);color:#c8d3c5;white-space:pre-wrap;overflow-wrap:anywhere}
+.arena-card:fullscreen{display:flex;flex-direction:column;align-items:stretch;border-radius:0;background:var(--bg);width:100%;height:100%}.arena-card:fullscreen .field{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#101b19}.arena-card:fullscreen #field{height:auto;width:auto;max-width:100%;max-height:100%;aspect-ratio:5/3}
+@media(min-width:1500px){.setup{padding:23px}.botcard{padding:16px 16px 13px}.bot-name{min-height:66px}.settings{padding-top:19px;margin-top:21px}}
+@media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr) 258px;gap:11px}.setup{padding:13px}.field-head{min-height:59px}.expand{display:none}.speed{gap:0}.speed>i[data-icon]{display:none}.speed button{padding:6px 5px;min-width:26px}.replay{padding:11px 10px;gap:6px}.primary{padding:8px 10px}.brand-sub{display:none}}
+@media(max-width:730px){.top-in,main{padding-inline:15px}.top-in{height:57px;gap:8px}.brand{font-size:21px}nav{margin-left:auto;gap:13px}.navlink{font-size:13px}.local{display:none}.intro{padding:22px 0 15px}
+  .layout{grid-template-columns:1fr}.setup{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}.setup>.section-head,.settings{grid-column:1/-1}.botcard{margin:0}.settings{margin-top:1px;padding-top:11px}.settings-row{max-width:410px}.expand{display:inline-flex}.score-row{margin:14px 0}.replay{padding:10px 12px}.portrait{width:45px;height:34px}.bot-name{gap:3px}
+}
+@media(max-width:430px){.top-in,main{padding-inline:10px}.brandmark{grid-template-columns:repeat(3,5px);gap:2px}.brand{font-size:19px;gap:6px}nav{gap:10px}.navlink{gap:4px}.navlink i[data-icon]{width:14px}.setup{padding:11px;gap:7px}.botcard{padding:8px 7px}.bot-bottom{flex-wrap:wrap}.portrait{width:38px}.bot-name strong{font-size:18px}.map-head,.match-hud{gap:7px}.map-icon{width:29px;height:29px}.map-head h2{font-size:16px}.time-block{padding-left:7px}.field-head{padding:8px}.expand{width:28px;height:28px}.replay{padding:9px 8px}.primary{font-size:13px}.restart{width:31px;height:32px}.ties{padding:0 6px;margin:0 6px}.team{gap:5px}.speed button{min-width:25px}.section-head h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+@media(min-width:900px) and (max-height:820px){
+  .top-in,main{max-width:min(1440px,calc(215vh - 355px))}.top-in{height:53px}
+  .intro{padding:14px 0 12px}h1{font-size:39px;margin-top:4px}.field-head{min-height:53px;padding-block:7px}
+  .replay{min-height:49px;padding-block:7px}.side{gap:10px}.setup,.score-panel{padding:13px 15px}
+  .botcard{margin-top:10px;padding:8px 10px}.bot-name{min-height:45px}
+  .settings{margin-top:11px;padding-top:10px}.score-row{margin:11px 0 9px}
+}
+</style>
+</head><body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="#arena" aria-label="Ricochet, zur Arena"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span>RICOCHET</a>
+  <span class="brand-sub">BOT ARENA</span>
+  <nav aria-label="Hauptnavigation"><a class="navlink current" href="#arena" id="navArena"><i data-icon="arena"></i>Arena</a><button class="navlink" id="navGuide"><i data-icon="book"></i>Bot-Anleitung</button></nav>
+  <div class="local"><i></i>Lokaler Betrieb</div>
+</div></header>
+<main id="arena">
+  <section class="intro"><div><div class="kicker"><i data-icon="eye"></i>ZUSCHAUERMODUS</div><h1>Panzerarena</h1></div>
+    <div class="record"><span class="record-square"></span><span id="phase">Bereit</span></div>
+  </section>
+  <div class="layout">
+    <section class="arena-card panel" id="arenaCard" aria-label="Spielfeld und Wiedergabe">
+      <div class="field-head"><div class="map-head"><span class="map-icon"><i data-icon="map"></i></span><div><div class="eyelabel">KARTE</div><h2 id="mapName">Spielfeld</h2></div></div>
+        <div class="match-hud"><div><div class="eyelabel">DUELL</div><strong><span id="roundNo">01</span><small> / </small><span id="roundMax">10</span></strong></div><div class="time-block"><div class="eyelabel">RESTZEIT</div><strong id="clock">00:45</strong></div>
+          <button class="iconbutton expand" id="expand" title="Spielfeld vergrößern" aria-label="Spielfeld vergrößern"><i data-icon="expand"></i></button></div>
+      </div>
+      <div class="field"><canvas id="field" width="1000" height="600" aria-label="Draufsicht der Arena mit zwei Panzern, Wänden und Projektilen">Spielfeld der Panzerarena</canvas>
+        <div class="field-toast" id="fieldToast" hidden aria-live="polite"></div>
+      </div>
+      <div class="replay"><button class="primary" id="play"><i data-icon="play"></i><span>Serie starten</span></button>
+        <button class="iconbutton restart" id="restart" title="Serie zurücksetzen" aria-label="Serie zurücksetzen" disabled><i data-icon="reset"></i></button>
+        <div class="speed" role="group" aria-label="Wiedergabetempo"><i data-icon="speed"></i><button data-speed="1" aria-pressed="true">1×</button><button data-speed="2" aria-pressed="false">2×</button><button data-speed="4" aria-pressed="false">4×</button><button data-speed="32" aria-pressed="false">32×</button></div>
+      </div>
+    </section>
+    <div class="side"><aside class="setup panel" aria-label="Aufstellung und Serienregeln">
+      <div class="section-head"><i data-icon="slots"></i><h2>Bot-Aufstellung</h2></div>
+      <div id="slot0" class="botcard blue">
+        <div class="bot-top"><span class="slot-tag">BOT A</span><span class="type" id="source0">Demo</span></div>
+        <div class="bot-name"><canvas width="90" height="66" class="portrait" id="portrait0" aria-hidden="true"></canvas><div><strong id="name0">Vektor</strong><small id="file0">Integrierter Bot</small></div></div>
+        <div class="bot-bottom"><div class="health" id="health0" aria-label="Trefferpunkte A"></div><div class="bot-actions"><button class="forget" id="forget0" hidden title="Demo-Bot verwenden" aria-label="Demo-Bot A verwenden">×</button><button class="load" id="load0"><i data-icon="upload"></i>JS laden</button></div></div>
+        <input id="input0" type="file" accept=".js,.cjs,text/javascript,application/javascript" hidden>
+      </div>
+      <div id="slot1" class="botcard red">
+        <div class="bot-top"><span class="slot-tag">BOT B</span><span class="type" id="source1">Demo</span></div>
+        <div class="bot-name"><canvas width="90" height="66" class="portrait" id="portrait1" aria-hidden="true"></canvas><div><strong id="name1">Orbit</strong><small id="file1">Integrierter Bot</small></div></div>
+        <div class="bot-bottom"><div class="health" id="health1" aria-label="Trefferpunkte B"></div><div class="bot-actions"><button class="forget" id="forget1" hidden title="Demo-Bot verwenden" aria-label="Demo-Bot B verwenden">×</button><button class="load" id="load1"><i data-icon="upload"></i>JS laden</button></div></div>
+        <input id="input1" type="file" accept=".js,.cjs,text/javascript,application/javascript" hidden>
+      </div>
+      <div class="settings"><h3>Serienregeln</h3><div class="settings-row">
+        <label>Duelle<select id="rounds"><option>2</option><option selected>10</option><option>20</option><option>50</option></select></label>
+        <label>Seed<span class="seedwrap"><input id="seed" type="text" inputmode="numeric" value="42" maxlength="10" spellcheck="false" aria-label="Serien-Seed"><button id="dice" type="button" aria-label="Neuen Seed wählen" title="Neuen Seed wählen"><i data-icon="dice"></i></button></span></label>
+      </div><div class="pair-hint"><i data-icon="swap"></i>Seitenwechsel nach jedem Hinspiel</div></div>
+    </aside>
+    <section class="score-panel panel" aria-label="Serienstand"><div class="section-head"><i data-icon="trophy"></i><h2>Serienstand</h2></div>
+      <div class="score-row">
+        <div class="team team-a"><b id="score0">0</b><span class="team-label"><span class="score-dot"></span><span id="scoreName0">Vektor</span></span></div>
+        <div class="ties"><b id="ties">0</b><span>Remis</span></div>
+        <div class="team team-b"><b id="score1">0</b><span class="team-label"><span class="score-dot"></span><span id="scoreName1">Orbit</span></span></div>
+      </div>
+      <div class="ledger"><div id="progressText" class="ledger-label">0 / 10 Duelle</div><div class="markers" id="markers" aria-label="Serienfortschritt"></div></div>
+    </section></div>
+  </div>
+  <div id="message" class="message" role="alert" hidden></div>
+  <section class="results panel" id="results" aria-label="Duellprotokoll und Export">
+    <button class="subbutton" id="export" disabled><i data-icon="download"></i>JSON-Export</button>
+    <details id="protocol"><summary><span><i data-icon="list"></i>Duellprotokoll</span><i data-icon="chev"></i></summary>
+      <p id="emptyResult">Das erste Ergebnis erscheint nach dem ersten Duell.</p>
+      <div id="tableWrap" hidden><table><thead><tr><th>Duell</th><th>Karte</th><th>Startseite A</th><th>Sieger</th><th>TP A / B</th><th>Dauer</th><th>Entscheidung</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+    </details>
+  </section>
+</main>
+<dialog id="guideDialog" class="modal"><div class="modal-top"><div><div class="kicker"><i data-icon="book"></i>BOT-API 1</div><h2>Bot-Anleitung</h2></div><button class="iconbutton" id="closeGuide" aria-label="Anleitung schließen"><i data-icon="close"></i></button></div>
+  <div class="guide-body"><h3>Duell aus einem Ordner starten</h3>
+    <ol><li>Lege <code>Arena.html</code>, <code>ChatGPT.js</code> und <code>DeepSeek.js</code> in denselben Ordner.</li><li>Öffne die HTML-Datei im Browser. Die Bot-Karten zeigen die tatsächlich geladenen Namen. Ein freier Platz erhält einen gekennzeichneten Demo-Bot.</li><li>Klicke auf <b>Serie starten</b>. Mit <b>JS laden</b> kannst du auch anders benannte Dateien einsetzen.</li></ol>
+    <h3>Einen Bot von einem Modell schreiben lassen</h3><p>Gib dem Modell die vollständige Anleitung und den enthaltenen Auftrag. Speichere seine Antwort als reine JS-Datei. Der Dateiname legt den Platz fest, der registrierte Name erscheint im Spiel.</p>
+    <div class="guide-actions"><button class="primary" id="saveGuide"><i data-icon="download"></i>Anleitung speichern</button><button class="subbutton" id="copyGuide"><i data-icon="copy"></i>Für Modell kopieren</button></div>
+    <details id="fullGuide"><summary>Vollständige Schnittstelle lesen</summary><pre id="guideText"></pre></details>
+  </div></dialog>
+<script id="guideData" type="text/plain"># Ricochet Arena · Anleitung für Spieler und Bot-Autoren
+
+**Spielversion 1.0.0 · Bot-API 1**
+
+Zwei JavaScript-Bots steuern je einen Panzer im selben 2D-Labyrinth. Das Sprachmodell schreibt seinen Bot einmal vor der Serie. Während des Spiels entscheidet der lokal ausgeführte JavaScript-Code. Ein API-Schlüssel ist dafür entbehrlich.
+
+## 1. Aus einem Ordner spielen
+
+1. Entpacke das Startpaket. Lege die Spieldatei und deine Bots direkt nebeneinander. Als Beispiel dienen die Dateinamen unten.
+2. Öffne **Arena.html** per Doppelklick in einem aktuellen Desktopbrowser. Auf jeder Bot-Karte erscheinen der registrierte Name und die Herkunft. **Ordner** kennzeichnet einen automatisch geladenen Bot. **Demo** kennzeichnet einen eingebauten Ersatz für einen freien Platz. Die Demo-Bots heißen Vektor und Orbit.
+3. Klicke auf **Serie starten**. Mit **Pausieren** oder der Leertaste hältst du das Spiel an. Mit **1×, 2×, 4× oder 32×** änderst du das Wiedergabetempo. Beim Öffnen der Anleitung pausiert eine laufende Serie.
+4. Nach jedem Duell erscheinen das Ergebnis und die verbleibenden Trefferpunkte im **Duellprotokoll**. **JSON-Export** speichert den aktuellen oder abgeschlossenen Serienstand mit allen Einzelresultaten.
+
+| Datei im Spielordner | Funktion |
+|---|---|
+| Arena.html | Spiel, Darstellung, beide Demo-Bots, Anleitung und Turnierleitung |
+| ChatGPT.js | Automatischer Platz A, blau. Im Startpaket ist das Astra. |
+| DeepSeek.js | Automatischer Platz B, korallrot. Diese Datei erstellst du mit dem zweiten Modell. |
+
+**Gemini gegen Astra:** Lass Gemini einen Bot namens „Gemini“ registrieren und speichere seine Antwort als **DeepSeek.js**. Nach dem Neuladen zeigt die zweite Karte „Gemini“. Ebenso kannst du **Gemini.js** unter **JS laden** auf Platz B auswählen. Jeder der beiden Plätze unterstützt die Dateiauswahl. Sie gilt für die geöffnete Sitzung. Das kleine × setzt den Platz auf seinen Demo-Bot zurück.
+
+Die Groß- und Kleinschreibung der beiden automatischen Dateinamen ist wichtig. Speicherst du eine neue Bot-Version, lade die Seite neu. In einer Dateivorschau oder einem Browser, der den automatischen Zugriff auf Nachbardateien einschränkt, nutze **JS laden** für denselben Bot. Ein eigener Webserver ist für den Ordnerstart nicht erforderlich. Verwende eigene oder geprüfte Dateien. Der Browser führt den äußeren Registrierungsaufruf beim automatischen Laden als gewöhnliches lokales Skript aus.
+
+## 2. Auftrag zum Weitergeben
+
+Gib jedem teilnehmenden Modell diese Anleitung und denselben Auftrag. Ersetze den Platzhalter durch seinen Anzeigenamen. Der übrige Auftrag kann identisch bleiben.
+
+> Schreibe einen eigenständigen JavaScript-Bot für Ricochet Arena nach Bot-API 1. Sein Anzeigename ist „MODELLNAME“. Ziel sind möglichst viele Seriensiege über unbekannte Seeds und beide Startseiten. Nutze ausschließlich die unten beschriebene API. Triff alle Entscheidungen deterministisch aus Beobachtung, eigenem Rundenzustand und ctx.random(). Implementiere auch Verhalten bei versperrter Sicht und anfliegenden Projektilen. Gib ausschließlich den vollständigen Inhalt einer einzelnen klassischen .js-Datei ohne Markdown-Codezaun zurück. Die Datei muss sich genau einmal über TankArena.register registrieren. Alle Hilfsfunktionen und der gesamte Zustand gehören in die Funktion create. Am HTML ist keine Änderung erforderlich.
+
+Für einen Blindvergleich genügen Auftrag und Anleitung. Die konkurrierende JS-Datei kannst du bis zum Ende der Entwicklung zurückhalten.
+
+## 3. Eine vollständige, gültige Bot-Datei
+
+Dieses Minimalbeispiel verfolgt das Ziel direkt und feuert bei ausgerichtetem Turm. Es zeigt den vollständigen Anschluss. Wandnavigation und Ausweichen sind Aufgaben der jeweiligen Strategie.
+
+```javascript
+TankArena.register({
+  apiVersion: 1,
+  name: "Beispiel",
+  version: "1.0",
+  create: function (ctx) {
+    return function decide(s) {
+      const dx = s.enemy.x - s.self.x;
+      const dy = s.enemy.y - s.self.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const aim = Math.atan2(dy, dx);
+      return {
+        move: {x: dx / len, y: dy / len},
+        aim: aim,
+        fire: Math.cos(aim - s.self.turretAngle) > 0.995
+      };
+    };
+  }
+});
+```
+
+### Registrierung und Lebensdauer
+
+| Element | Vertrag |
+|---|---|
+| apiVersion | Zahl 1 |
+| name | 1 bis 48 Zeichen nach dem Trimmen. Frei wählbar, unabhängig vom Dateinamen. |
+| version | Nichtleere Zeichenkette mit höchstens 32 Zeichen |
+| create(ctx) | Synchrone Factory. Die Arena ruft sie einmal pro Bot und Duell in einem frischen Web Worker auf. Sie gibt genau eine synchrone Funktion decide(s) zurück. |
+| decide(s) | Wird mit 10 Hz aufgerufen, erstmals bei Tick 0. Gibt eine Aktion für die nächsten drei Physikschritte zurück. |
+
+Verwende ein klassisches Skript wie im Beispiel. Verzichte auf imports, export, require und äußere Hilfsvariablen. Die Arena überträgt den Quelltext der registrierten Factory. **Alle benötigten Konstanten, Funktionen und Variablen müssen innerhalb von create definiert werden.** Variablen dort bleiben zwischen Entscheidungen eines Duells erhalten. In der nächsten Runde beginnt der Zustand von vorn. Beide Bots erhalten getrennte Kopien der Daten. Änderungen an diesen Kopien steuern die Spielwelt ausschließlich über die zurückgegebene Aktion.
+
+### Statischer Kontext ctx
+
+| Feld | Typ und Bedeutung |
+|---|---|
+| apiVersion | 1 |
+| seed | Ganzzahliger 32-Bit-Szenario-Seed. In Hin- und Rückspiel sowie für beide Bots identisch. |
+| side | "west" oder "east". Die physische Startseite des eigenen Panzers. |
+| random() | Initialisierter Mulberry32-Zufallsgenerator. Jeder Aufruf liefert eine Zahl aus [0, 1). Beide Bots erhalten eigene Instanzen mit gleichem Startwert. |
+| arena | Objekt mit name, width, height, walls. Das Koordinatensystem beginnt oben links. x wächst nach rechts, y nach unten. Die Arena misst 800 × 480 Einheiten. |
+| arena.walls | Array achsenparalleler Rechtecke {x, y, w, h}. x und y bezeichnen die linke obere Ecke. Die vier Außenkanten kommen zusätzlich hinzu. |
+| rules | Alle in Abschnitt 4 genannten numerischen Regeln. Abstände in Welteinheiten, Zeiten in Sekunden und Winkel in Radiant. |
+
+### Beobachtung s
+
+| Feld | Typ und Bedeutung |
+|---|---|
+| tick | Anzahl abgeschlossener Physikschritte. Beobachtungen erfolgen bei 0, 3, 6, … |
+| time, remaining | Verstrichene bzw. verbleibende simulierte Sekunden |
+| self, enemy | Je ein Objekt mit x, y, vx, vy, bodyAngle, turretAngle, hp, cooldown |
+| vx, vy | Tatsächliche Geschwindigkeit des letzten Physikschritts nach Kollisionen in Einheiten pro Sekunde |
+| bodyAngle, turretAngle | Ausrichtung von Rumpf und Turm. 0 zeigt nach rechts, π/2 nach unten. Für Winkeldifferenzen eignet sich atan2(sin(Δ), cos(Δ)). |
+| hp, cooldown | Verbleibende Trefferpunkte und Sekunden bis zum nächsten möglichen Schuss. 0 bedeutet schussbereit. |
+| bullets | Alle aktiven Projektile beider Seiten. Jedes Objekt enthält id, x, y, vx, vy, owner, bouncesLeft und life. |
+| owner | "self" oder "enemy", relativ zum beobachtenden Bot |
+| bouncesLeft, life | Noch erlaubte Abpraller und verbleibende Flugzeit in Sekunden. Bei bouncesLeft gleich rules.maxBounces ist ein eigener Schuss noch ungefährlich für den Schützen. |
+
+Jeder Bot sieht beide Panzer, alle Projektile und die vollständige Karte, auch hinter Wänden. Sichtbarkeit des Gegners und freie Schussbahn sind zwei verschiedene Eigenschaften. Die Arena gibt beiden Bots den Zustand **vor** den Aktionen desselben Entscheidungstakts.
+
+### Aktion
+
+| Feld | Wirkung |
+|---|---|
+| move | Objekt {x, y}. Beide Komponenten müssen endliche Zahlen in [−1, 1] sein. Bei Vektorlänge über 1 normalisiert die Arena den Vektor. Kleinere Längen drosseln die Geschwindigkeit. {x:0, y:0} hält an. |
+| aim | Endlicher absoluter Turm-Zielwinkel in Radiant. Er lässt sich unabhängig von der Fahrtrichtung wählen. Der Turm dreht auf dem kürzesten Weg mit begrenzter Geschwindigkeit. |
+| fire | true oder false. Bei true feuert der Panzer mit dem aktuellen Turmwinkel, sobald die Nachladezeit abgelaufen ist. Die Steuerung prüft dies in jedem der drei Physikschritte. |
+
+## 4. Spielphysik und Wertung
+
+| Eigenschaft in ctx.rules | Wert | Bedeutung |
+|---|---:|---|
+| hz / decisionHz | 30 / 10 | Physikschritte und Entscheidungen je simulierter Sekunde |
+| duration / maxHP | 45 / 3 | Sekunden pro Duell und Start-Trefferpunkte |
+| tankRadius / tankSpeed | 13 / 108 | Kollisionsradius und maximale Fahrgeschwindigkeit |
+| turretSpeed | 5.4 | Maximale Drehung des Turms in Radiant je Sekunde |
+| bulletSpeed / bulletRadius | 290 / 2 | Geschossgeschwindigkeit und Kollisionsradius |
+| bulletLife / maxBounces | 2.8 / 2 | Maximale Flugzeit und Anzahl erlaubter Reflexionen |
+| reload | 0.7 | Nachladezeit in Sekunden |
+
+- **Bewegung.** Der Panzer kann sofort in jede Richtung fahren. Der Rumpf dreht optisch nach. Die Arena löst Wandbewegungen erst entlang x, dann entlang y. Für die Bewegung erweitert sie die Wandrechtecke um den Panzerradius. Führten die neuen Positionen zu einem Abstand unter 26, bleiben beide Panzer für diesen Schritt auf ihrer vorherigen Position.
+- **Ablauf eines Physikschritts.** Beide Panzer bewegen sich, die Türme drehen, die Nachladezeiten laufen herunter und schussbereite Panzer feuern. Anschließend verfolgt die Arena alle Projektilsegmente bis zum ersten Kontakt je Segment. Schaden aus demselben Physikschritt wird gemeinsam verbucht.
+- **Schüsse.** Der rechnerische Startpunkt liegt im Panzerzentrum. Wände werden für Projektile um zwei Einheiten erweitert. An senkrechten Wänden wechselt das Vorzeichen von vx, an waagerechten das von vy, an einer genau getroffenen Ecke können beide wechseln. Nach der zweiten Reflexion endet das Projektil beim nächsten Wandkontakt. Projektile passieren einander.
+- **Treffer.** Bei Kontakt innerhalb von 15 Einheiten zum Panzerzentrum verursacht ein Projektil einen Schadenspunkt und verschwindet. Der Schütze kann ab dem ersten Abpraller seinen eigenen Panzer treffen. Bei 0 TP endet das Duell, gleichzeitiger K. o. ergibt Remis.
+- **Zeitlimit.** Nach 45 simulierten Sekunden gewinnt der Bot mit mehr verbleibenden TP. Gleiche TP ergeben Remis. Den Seriensieg erhält der Bot mit mehr gewonnenen Duellen. Remis werden separat gezählt.
+- **Bot-Fehler.** Eine Exception, ein inkompatibler Aktionswert oder eine hängende Entscheidung führen zur Niederlage im betreffenden Duell. Scheitern beide Bots beim gleichen Aufruf, wird ein Remis eingetragen. Das Protokoll nennt den Grund. Der nächste Durchgang erhält neue Worker. Für Start und Prüfung gelten 5 Sekunden, für eine Entscheidung 1,5 Sekunden reale Wartezeit. Ziel für einen flüssigen Vergleich sind wenige Millisekunden pro Aufruf. Bei der manuellen Dateiauswahl beträgt die Größenobergrenze 512 KiB.
+
+## 5. Den Modellvergleich wiederholen
+
+Standard sind zehn Duelle auf fünf Karten. Jede Karte erscheint einmal im Hinspiel und unmittelbar darauf mit vertauschten Startseiten im Rückspiel. Layout, Startpositionen, Anfangsausrichtungen und Szenario-Seed des Paars bleiben gleich. Der Serien-Seed bestimmt Kartenreihenfolge, horizontale und vertikale Spiegelungen und Szenario-Seeds. In einer längeren Serie zieht die Arena zuerst alle fünf Karten, bevor ein neuer Fünferblock beginnt.
+
+Für die Wiederholung brauchst du dieselbe Version von Arena.html, dieselben beiden Bot-Dateien und denselben Serien-Seed. Nutze ctx.random() für Zufall. Verzichte auf Uhrzeit, Timer, Netzwerk, globalen Speicher und Eingriffe in die Laufzeit. So beruhen die Entscheidungen auf der simulierten Zeit und den Spieldaten. Das Wiedergabetempo bestimmt lediglich, wie schnell die Physikschritte angezeigt werden. Für belastbare Laufzeitmessungen und den Vergleich langsamer Bots sollte der Browsertab im Vordergrund bleiben.
+
+Der Export enthält Regelwerte, Engineversion, Modellnamen, Bot-Versionen, Dateinamen, eine FNV-1a-32-Kennung der registrierten Factory, den Spielplan samt Wandkoordinaten und alle abgeschlossenen Duelle. Zufallsserien mit 2, 10, 20 und 50 Duellen sind wählbar. Bei zehn Duellen erhältst du fünf gepaarte Szenarien. Für eine Rangliste teste mehrere vorher festgelegte Seeds, vermerke Bot-Fehler separat und verwende neue Seeds nach der Entwicklung. Die Ergebnisse gelten für die tatsächlich eingereichten Programme unter diesen Spielregeln.
+</script>
+<script>
+"use strict";
+const Engine = (() => {
+  const rules = Object.freeze({
+    hz:30, decisionHz:10, duration:45, maxHP:3, tankRadius:13, tankSpeed:108,
+    turretSpeed:5.4, bulletSpeed:290, bulletRadius:2, bulletLife:2.8,
+    maxBounces:2, reload:0.7
+  });
+  const width=800, height=480, EPS=1e-7;
+  const collection=[
+    {name:"Schaltwerk", spawn:[[78,102],[722,378]], walls:[
+      [175,0,18,132],[175,114,114,18],[64,230,159,18],[64,230,18,110],
+      [308,205,18,150],[308,205,136,18],[477,125,18,150],[372,257,123,18],
+      [578,232,158,18],[718,140,18,110],[607,348,18,132],[510,348,115,18]
+    ]},
+    {name:"Kreuzgang", spawn:[[72,240],[728,240]], walls:[
+      [135,88,151,18],[135,88,18,92],[135,374,151,18],[135,300,18,92],
+      [514,88,151,18],[647,88,18,92],[514,374,151,18],[647,300,18,92],
+      [310,231,180,18],[391,146,18,188]
+    ]},
+    {name:"Schleuse", spawn:[[75,77],[725,403]], walls:[
+      [176,0,18,190],[176,172,118,18],[82,304,188,18],
+      [365,99,18,111],[417,270,18,111],[530,158,188,18],
+      [606,290,18,190],[506,290,118,18]
+    ]},
+    {name:"Innenhof", spawn:[[86,250],[714,230]], walls:[
+      [175,52,18,113],[175,147,99,18],[175,315,18,113],[175,315,99,18],
+      [526,147,99,18],[607,52,18,113],[526,315,99,18],[607,315,18,113],
+      [354,195,92,18],[354,267,92,18]
+    ]},
+    {name:"Wechselspur", spawn:[[78,379],[722,101]], walls:[
+      [100,112,185,18],[267,112,18,80],[130,290,145,18],[354,0,18,115],
+      [390,190,18,100],[428,365,18,115],[525,172,145,18],
+      [515,350,185,18],[515,288,18,80]
+    ]}
+  ];
+  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+  const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+  function rng(seed){
+    let x=seed>>>0;
+    return ()=>{x=(x+0x6D2B79F5)>>>0;let z=Math.imul(x^(x>>>15),1|x);
+      z^=z+Math.imul(z^(z>>>7),61|z);return ((z^(z>>>14))>>>0)/4294967296;};
+  }
+  function schedule(seed,total){
+    const random=rng(seed), matches=[];
+    while(matches.length<total){
+      const order=collection.map((_,i)=>i);
+      for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+      for(const id of order){
+        const original=collection[id], h=random()<.5, v=random()<.5, pairSeed=Math.floor(random()*4294967296);
+        const walls=original.walls.map(([x,y,w,k])=>({x:h?width-x-w:x,y:v?height-y-k:y,w,h:k}));
+        const starts=original.spawn.map(([x,y])=>({x:h?width-x:x,y:v?height-y:y})).sort((a,b)=>a.x-b.x);
+        const arena={name:original.name,width,height,walls};
+        for(let leg=0;leg<2 && matches.length<total;leg++) matches.push({pair:Math.floor(matches.length/2)+1,leg,seed:pairSeed,arena,starts});
+        if(matches.length>=total)break;
+      }
+    }
+    return matches;
+  }
+  function fresh(match){
+    const tanks=[0,1].map(i=>{
+      const p=match.starts[i^match.leg], q=match.starts[(1-i)^match.leg];
+      const a=Math.atan2(q.y-p.y,q.x-p.x);
+      return {x:p.x,y:p.y,vx:0,vy:0,bodyAngle:a,turretAngle:a,hp:rules.maxHP,
+        coolTicks:0,shots:0,hits:0,selfHits:0,lastShot:-99,lastHit:-99};
+    });
+    return {match,tick:0,tanks,bullets:[],effects:[],nextBullet:1,outcome:null};
+  }
+  function context(g,i){
+    return {apiVersion:1,seed:g.match.seed,side:(i^g.match.leg)?"east":"west",arena:g.match.arena,rules};
+  }
+  function viewTank(t){
+    return {x:t.x,y:t.y,vx:t.vx,vy:t.vy,bodyAngle:t.bodyAngle,turretAngle:t.turretAngle,hp:t.hp,cooldown:t.coolTicks/rules.hz};
+  }
+  function observe(g,i){
+    return {tick:g.tick,time:g.tick/rules.hz,remaining:rules.duration-g.tick/rules.hz,
+      self:viewTank(g.tanks[i]),enemy:viewTank(g.tanks[1-i]),
+      bullets:g.bullets.map(b=>({id:b.id,x:b.x,y:b.y,vx:b.vx,vy:b.vy,
+        owner:b.owner===i?"self":"enemy",bouncesLeft:b.left,life:b.ticksLeft/rules.hz}))};
+  }
+  // Each axis is swept independently so a tank can slide along a wall.
+  function slide(t,dx,dy,arena){
+    const r=rules.tankRadius; let x=clamp(t.x+dx,r,width-r),y=t.y;
+    for(const w of arena.walls){
+      if(y<=w.y-r || y>=w.y+w.h+r) continue;
+      if(dx>0 && t.x<=w.x-r+EPS && x>w.x-r) x=w.x-r;
+      if(dx<0 && t.x>=w.x+w.w+r-EPS && x<w.x+w.w+r) x=w.x+w.w+r;
+    }
+    y=clamp(t.y+dy,r,height-r);
+    for(const w of arena.walls){
+      if(x<=w.x-r || x>=w.x+w.w+r) continue;
+      if(dy>0 && t.y<=w.y-r+EPS && y>w.y-r) y=w.y-r;
+      if(dy<0 && t.y>=w.y+w.h+r-EPS && y<w.y+w.h+r) y=w.y+w.h+r;
+    }
+    return {x,y};
+  }
+  function rectHit(x,y,dx,dy,l,t,r,b){
+    let xl=-Infinity,xh=Infinity,yl=-Infinity,yh=Infinity;
+    if(Math.abs(dx)<EPS){if(x<l || x>r)return null;}
+    else{const a=(l-x)/dx,c=(r-x)/dx;xl=Math.min(a,c);xh=Math.max(a,c);}
+    if(Math.abs(dy)<EPS){if(y<t || y>b)return null;}
+    else{const a=(t-y)/dy,c=(b-y)/dy;yl=Math.min(a,c);yh=Math.max(a,c);}
+    const n=Math.max(xl,yl), f=Math.min(xh,yh);
+    if(n < -EPS || n>1+EPS || n>f+EPS || f<0)return null;
+    return {u:clamp(n,0,1),flipX:xl>=yl-EPS,flipY:yl>=xl-EPS};
+  }
+  function firstWall(x,y,dx,dy,walls){
+    let best=null;const r=rules.bulletRadius;
+    function test(h){
+      if(!h||h.u < -EPS||h.u>1+EPS)return;
+      if(!best||h.u<best.u-EPS){best=h;return;}
+      if(Math.abs(h.u-best.u)<EPS){best.flipX||=h.flipX;best.flipY||=h.flipY;}
+    }
+    if(dx>0)test({u:(width-r-x)/dx,flipX:true,flipY:false});
+    if(dx<0)test({u:(r-x)/dx,flipX:true,flipY:false});
+    if(dy>0)test({u:(height-r-y)/dy,flipX:false,flipY:true});
+    if(dy<0)test({u:(r-y)/dy,flipX:false,flipY:true});
+    for(const w of walls)test(rectHit(x,y,dx,dy,w.x-r,w.y-r,w.x+w.w+r,w.y+w.h+r));
+    return best;
+  }
+  function circleHit(x,y,dx,dy,t){
+    const ax=x-t.x,ay=y-t.y,r=rules.tankRadius+rules.bulletRadius;
+    const c=ax*ax+ay*ay-r*r;if(c<=0)return 0;
+    const a=dx*dx+dy*dy,b=ax*dx+ay*dy,disc=b*b-a*c;
+    if(b>=0 || disc<0 || !a)return Infinity;
+    const u=(-b-Math.sqrt(disc))/a;return u>=0 && u<=1?u:Infinity;
+  }
+  function effect(g,kind,x,y,owner){
+    g.effects.push({kind,x,y,owner,tick:g.tick});
+  }
+  function moveBullet(g,b,damage){
+    let rem=1/rules.hz;
+    for(let pass=0;pass<=rules.maxBounces+1 && rem>EPS;pass++){
+      const dx=b.vx*rem,dy=b.vy*rem,hit=firstWall(b.x,b.y,dx,dy,g.match.arena.walls);
+      const times=g.tanks.map((t,i)=>i===b.owner && b.left===rules.maxBounces?Infinity:circleHit(b.x,b.y,dx,dy,t));
+      const first=Math.min(...times);
+      if(first<=1 && (!hit || first<hit.u-EPS)){
+        b.x+=dx*first;b.y+=dy*first;
+        times.forEach((time,i)=>{if(Math.abs(time-first)<EPS){damage[i]++;if(i===b.owner)g.tanks[i].selfHits++;else g.tanks[b.owner].hits++;}});
+        effect(g,"hit",b.x,b.y,b.owner);return false;
+      }
+      if(!hit){b.x+=dx;b.y+=dy;break;}
+      const u=clamp(hit.u,0,1);b.x+=dx*u;b.y+=dy*u;
+      effect(g,"bounce",b.x,b.y,b.owner);
+      if(b.left===0)return false;
+      b.left--;if(hit.flipX)b.vx=-b.vx;if(hit.flipY)b.vy=-b.vy;
+      b.x+=b.vx/rules.bulletSpeed*0.001;b.y+=b.vy/rules.bulletSpeed*0.001;rem*=1-u;
+    }
+    return --b.ticksLeft>0;
+  }
+  function step(g,actions){
+    if(g.outcome)return;
+    const proposed=g.tanks.map((t,i)=>{
+      const a=actions[i], len=Math.max(1,Math.hypot(a.move.x,a.move.y));
+      return slide(t,a.move.x/len*rules.tankSpeed/rules.hz,a.move.y/len*rules.tankSpeed/rules.hz,g.match.arena);
+    });
+    const overlap=Math.hypot(proposed[0].x-proposed[1].x,proposed[0].y-proposed[1].y)<2*rules.tankRadius;
+    g.tanks.forEach((t,i)=>{
+      const p=overlap?t:proposed[i], a=actions[i];
+      t.vx=(p.x-t.x)*rules.hz;t.vy=(p.y-t.y)*rules.hz;t.x=p.x;t.y=p.y;
+      if(Math.hypot(t.vx,t.vy)>1) t.bodyAngle+=clamp(angleDiff(Math.atan2(t.vy,t.vx),t.bodyAngle),-.28,.28);
+      const slew=rules.turretSpeed/rules.hz;t.turretAngle+=clamp(angleDiff(a.aim,t.turretAngle),-slew,slew);
+      t.turretAngle=Math.atan2(Math.sin(t.turretAngle),Math.cos(t.turretAngle));
+      if(t.coolTicks>0)t.coolTicks--;
+      if(a.fire && t.coolTicks===0){
+        t.coolTicks=Math.round(rules.reload*rules.hz);t.shots++;t.lastShot=g.tick;
+        g.bullets.push({id:g.nextBullet++,x:t.x,y:t.y,vx:Math.cos(t.turretAngle)*rules.bulletSpeed,
+          vy:Math.sin(t.turretAngle)*rules.bulletSpeed,owner:i,left:rules.maxBounces,ticksLeft:Math.round(rules.bulletLife*rules.hz)});
+      }
+    });
+    const damage=[0,0];g.bullets=g.bullets.filter(b=>moveBullet(g,b,damage));
+    g.tanks.forEach((t,i)=>{if(damage[i]){t.hp=Math.max(0,t.hp-damage[i]);t.lastHit=g.tick;}});
+    g.effects=g.effects.filter(e=>g.tick-e.tick<15);g.tick++;
+    const [a,b]=g.tanks;
+    if(!a.hp || !b.hp || g.tick>=rules.duration*rules.hz){
+      g.outcome={winner:a.hp===b.hp?null:a.hp>b.hp?0:1,
+        reason:!a.hp&&!b.hp?"Doppeltreffer":!a.hp||!b.hp?"K. o.":"Zeitlimit"};
+    }
+  }
+  return {rules,schedule,fresh,context,observe,step,rng};
+})();
+
+"use strict";
+function demoBrain(ctx,style){
+  const arena=ctx.arena,R=ctx.rules, orbit=style==="orbit",step=20;
+  const cols=Math.floor(arena.width/step),rows=Math.floor(arena.height/step);
+  const walls=arena.walls,pad=R.tankRadius+2;
+  const pts=Array.from({length:cols*rows},(_,i)=>({x:(i%cols+.5)*step,y:(Math.floor(i/cols)+.5)*step}));
+  function clearPoint(x,y){return x>=pad && y>=pad && x<=arena.width-pad && y<=arena.height-pad &&
+    !walls.some(w=>x>w.x-pad && x<w.x+w.w+pad && y>w.y-pad && y<w.y+w.h+pad);}
+  const free=pts.map(p=>clearPoint(p.x,p.y));
+  const neighbors=pts.map((p,i)=>free[i]?[i-1,i+1,i-cols,i+cols].filter(j=>free[j]&&Math.abs(pts[j].x-p.x)<=step):[]);
+  const near=(p)=>{let k=-1,b=Infinity;for(let i=0;i<pts.length;i++){if(!free[i])continue;
+    const q=pts[i],d=(q.x-p.x)**2+(q.y-p.y)**2;if(d<b){k=i;b=d;}}return k;};
+  function visible(a,b){
+    const n=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/8);
+    for(let k=1;k<n;k++){const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;
+      if(walls.some(w=>x>w.x-2&&x<w.x+w.w+2&&y>w.y-2&&y<w.y+w.h+2))return false;}
+    return true;
+  }
+  let route=[],lastPlan=-999;const phase=ctx.random()*Math.PI*2;
+  function plan(a,b){
+    const start=near(a),end=near(b);if(start<0||end<0)return [];
+    const prev=new Int16Array(pts.length).fill(-1),q=[start];prev[start]=start;
+    for(let k=0;k<q.length && prev[end]<0;k++){const i=q[k];for(const j of neighbors[i]){
+      if(prev[j]>=0)continue;prev[j]=i;q.push(j);}}
+    if(prev[end]<0)return [];
+    const path=[];for(let i=end;i!==start;i=prev[i])path.push(pts[i]);return path.reverse();
+  }
+  return function act(s){
+    const a=s.self,b=s.enemy,dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy));
+    const seen=visible(a,b);let x=0,y=0;
+    if(!seen){
+      if(s.tick-lastPlan>=18||!route.length){route=plan(a,b);lastPlan=s.tick;}
+      while(route.length && Math.hypot(route[0].x-a.x,route[0].y-a.y)<10)route.shift();
+      const next=route[0]||b;x=next.x-a.x;y=next.y-a.y;
+    }else{
+      route=[];const dir=Math.sin(s.time*(orbit?.68:.46)+phase)>=0?1:-1;
+      const radial=Math.max(-1,Math.min(1,(d-(orbit?198:122))/74));
+      x=radial*dx/d-dir*dy/d*(orbit?1:.48);y=radial*dy/d+dir*dx/d*(orbit?1:.48);
+      if(!clearPoint(a.x+x*22,a.y+y*22)){x=radial*dx/d+dir*dy/d;y=radial*dy/d-dir*dx/d;}
+    }
+    const len=Math.hypot(x,y)||1,aim=Math.atan2(dy+b.vy*(orbit?.18:.06),dx+b.vx*(orbit?.18:.06));
+    return {move:{x:x/len,y:y/len},aim,fire:seen && Math.cos(aim-a.turretAngle)>.96};
+  };
+}
+const demoSlots=["Vektor","Orbit"].map((name,i)=>({
+  name,version:"1.0",apiVersion:1,origin:"demo",file:"",
+  factory:"function (ctx) {return ("+demoBrain.toString()+")(ctx,"+JSON.stringify(i?"orbit":"vector")+");}"
+}));
+function pluginMeta(p){
+  if(!p || p.apiVersion!==1)throw Error("apiVersion muss 1 sein.");
+  if(typeof p.name!=="string" || !p.name.trim() || p.name.trim().length>48)throw Error("Der Bot-Name muss 1 bis 48 Zeichen haben.");
+  if(typeof p.version!=="string" || !p.version.trim() || p.version.length>32)throw Error("version muss eine kurze Zeichenkette sein.");
+  if(typeof p.create!=="function")throw Error("Die Funktion create(ctx) fehlt.");
+  let factory=Function.prototype.toString.call(p.create);
+  if(/^\s*create\s*\(/.test(factory))factory="function "+factory.trim();
+  return {apiVersion:1,name:p.name.trim(),version:p.version.trim(),factory};
+}
+function workerPrelude(){
+  let registration;
+  self.TankArena=Object.freeze({register(p){
+    if(registration)throw Error("Nur ein Bot darf sich pro Datei registrieren.");
+    const meta=pluginMeta(p);registration={meta,create:p.create};
+  }});
+  return ()=>registration;
+}
+function workerRuntime(){
+  let decide=null;
+  const send=self.postMessage.bind(self);
+  self.onmessage=e=>{
+    try{
+      const q=e.data,r=getRegistration();
+      if(!r)throw Error("TankArena.register(...) fehlt.");
+      let value;
+      if(q.op==="inspect")value=r.meta;
+      else if(q.op==="init"){
+        const ctx=q.data;ctx.random=makeRandom(ctx.seed);Math.random=ctx.random;
+        decide=r.create(ctx);if(typeof decide!=="function")throw Error("create(ctx) muss eine Entscheidungsfunktion zurückgeben.");
+        value=true;
+      }else{
+        const a=decide(q.data);
+        if(!a || !a.move || !Number.isFinite(a.move.x) || !Number.isFinite(a.move.y) ||
+          Math.abs(a.move.x)>1 || Math.abs(a.move.y)>1 || !Number.isFinite(a.aim) || typeof a.fire!=="boolean"){
+          throw Error("Ungültige Aktion. Erwartet werden move.x und move.y in [−1, 1], ein endlicher Winkel aim und ein boolesches fire.");
+        }
+        value={move:{x:a.move.x,y:a.move.y},aim:a.aim,fire:a.fire};
+      }
+      send({ok:true,value});
+    }catch(err){send({ok:false,message:String(err?.message??err).slice(0,230)});}
+  };
+}
+function canonicalSource(item){
+  return "TankArena.register({apiVersion:1,name:"+JSON.stringify(item.name)+",version:"+JSON.stringify(item.version)+",create:("+item.factory+")});";
+}
+function fingerprint(s){
+  let h=0x811c9dc5;for(const b of new TextEncoder().encode(s))h=Math.imul(h^b,0x01000193);
+  return (h>>>0).toString(16).padStart(8,"0");
+}
+class AgentHost {
+  constructor(source){
+    const boot='"use strict";\n'+pluginMeta.toString()+"\nconst makeRandom="+Engine.rng.toString()+";\nconst getRegistration=("+workerPrelude.toString()+")();\n";
+    const blob=new Blob([boot,source,"\n;("+workerRuntime.toString()+")();\n"],{type:"text/javascript"});
+    this.url=URL.createObjectURL(blob);
+    try{this.worker=new Worker(this.url);}catch(err){URL.revokeObjectURL(this.url);throw err;}
+    this.pending=null;this.failure=null;
+    this.worker.onmessage=({data})=>{
+      if(!this.pending)return;const p=this.pending;this.pending=null;clearTimeout(p.timer);
+      if(data?.ok===true)p.resolve(data.value);else p.reject(Error(data?.message||"Fehler im Bot."));
+    };
+    this.worker.onerror=e=>{e.preventDefault();this.stop(e.message||"JavaScript-Fehler beim Laden des Bots.");};
+    this.worker.onmessageerror=()=>this.stop("Antwort des Bots ist nicht lesbar.");
+  }
+  ask(op,data){
+    if(this.failure)return Promise.reject(Error(this.failure));
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>this.stop("Zeitlimit für "+(op==="act"?"eine Entscheidung":"das Laden")+" überschritten."),op==="act"?1500:5000);
+      this.pending={resolve,reject,timer};
+      try{this.worker.postMessage({op,data});}catch(e){this.stop(e.message);}
+    });
+  }
+  stop(reason="Bot beendet."){
+    this.failure=String(reason).slice(0,230);
+    if(this.pending){clearTimeout(this.pending.timer);this.pending.reject(Error(this.failure));this.pending=null;}
+    this.worker.terminate();if(this.url){URL.revokeObjectURL(this.url);this.url=null;}
+  }
+}
+
+"use strict";
+const Art=(()=>{
+  const palettes=[
+    {mid:"#478cdb",light:"#a1d1ff",shade:"#285684",dark:"#233b4e",ink:"#d6eaff"},
+    {mid:"#dc6947",light:"#ffb390",shade:"#924831",dark:"#4b3730",ink:"#fff0dc"}
+  ];
+  function box(c,x,y,w,h,r,fill){
+    c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();
+  }
+  function polygon(c,points,color){
+    c.beginPath();c.moveTo(...points[0]);for(const p of points.slice(1))c.lineTo(...p);
+    c.closePath();c.fillStyle=color;c.fill();
+  }
+  function line(c,x,y,u,v,color,size=1){
+    c.strokeStyle=color;c.lineWidth=size;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
+  }
+  function tank(c,x,y,body,turret,index,scale=1,flash=0,hit=false){
+    const p=palettes[index];c.save();c.translate(x,y);c.scale(scale,scale);
+    c.save();c.rotate(body);
+    box(c,-16,-10,36,26,5,"#1020173b");
+    for(const side of [-1,1]){
+      const ty=side<0?-13:7;box(c,-16.5,ty,32,6.5,2.5,p.dark);
+      for(let k=-13;k<=12;k+=4.5)box(c,k,ty+.8,2.2,4.7,.6,"#84958a");
+    }
+    polygon(c,[[-14,-8],[-9,-11],[10,-11],[15,-7],[15,7],[10,11],[-10,11],[-14,7]],p.shade);
+    polygon(c,[[-13,-7],[-9,-9],[9,-9],[13,-6],[13,6],[9,9],[-9,9],[-13,6]],hit?"#fff5d3":p.mid);
+    line(c,-9,-8,8,-8,p.light,1.6);line(c,-10,7,8,7,p.shade,1.6);
+    for(let k=0;k<3;k++)line(c,-10+k*2,-4,-10+k*2,4,p.dark,.9);
+    c.restore();c.save();c.rotate(turret);
+    box(c,5,-2.4,19,5.5,1.4,p.dark);box(c,8,-1.5,15,2,1,p.light);
+    box(c,21.5,-3.1,4,6.2,1,p.dark);line(c,23,-2,23,1,p.mid,1);
+    polygon(c,[[-7,-5],[-3,-8],[6,-7],[10,-3],[10,3],[5,7],[-4,7],[-7,4]],p.dark);
+    polygon(c,[[-6,-4],[-3,-6],[5,-5],[8,-2],[8,2],[4,5],[-3,5],[-6,3]],hit?"#fff":p.mid);
+    box(c,-3,-3,5,5,1.1,p.shade);line(c,-3,-4,3,-4,p.light,1.25);
+    if(flash>0){
+      polygon(c,[[24,-2],[29,-5],[28,-2],[36,0],[28,2],[29,5],[24,2]],"#fff6c2");
+    }
+    c.restore();c.restore();
+  }
+  function portrait(canvas,index){
+    const c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);
+    tank(c,40,33,-.32,-.50,index,1.7);
+  }
+  function staticField(c,match){
+    const W=800,H=480;c.fillStyle="#c6c7ac";c.fillRect(0,0,W,H);
+    c.save();c.translate(15,9);c.scale(.9625,.9625);
+    const grad=c.createLinearGradient(0,0,W,H);grad.addColorStop(0,"#dee0c9");grad.addColorStop(.58,"#d0d3b7");grad.addColorStop(1,"#dedbc2");
+    c.fillStyle=grad;c.fillRect(0,0,W,H);
+    for(let x=0;x<=W;x+=20)line(c,x,0,x,H,x%100===0?"#84908054":"#8a977b2c",x%100===0?.9:.55);
+    for(let y=0;y<=H;y+=20)line(c,0,y,W,y,y%100===0?"#84908054":"#8a977b2c",y%100===0?.9:.55);
+    const random=Engine.rng(match.seed^0x8e597a);
+    c.fillStyle="#62796118";for(let k=0;k<1200;k++){const x=random()*W,y=random()*H;c.fillRect(x,y,random()*1.3+.3,.7);}
+    for(let x=50;x<W;x+=100)for(let y=50;y<H;y+=100){
+      line(c,x-3,y,x+3,y,"#6d7d6563",.85);line(c,x,y-3,x,y+3,"#6d7d6563",.85);}
+    // Vermaßung und dezente Startmarken bleiben hinter den Spielobjekten.
+    c.font="bold 8px monospace";c.fillStyle="#5c6a577b";c.textAlign="left";
+    for(let x=100;x<W;x+=100){line(c,x,1,x,5,"#74856a",1);c.fillText(String(x).padStart(3,"0"),x+4,10);}
+    for(let y=100;y<H;y+=100){line(c,1,y,5,y,"#74856a",1);c.fillText(String(y),7,y-3);}
+    match.starts.forEach((p,i)=>{
+      c.save();c.translate(p.x,p.y);c.strokeStyle="#5e74645a";c.lineWidth=1;c.setLineDash([5,4]);
+      c.beginPath();c.arc(0,0,30,0,2*Math.PI);c.stroke();c.setLineDash([]);
+      for(const sign of [-1,1]){line(c,sign*31,0,sign*36,0,"#697b6399");line(c,0,sign*31,0,sign*36,"#697b6399");}
+      c.font="bold 8px monospace";c.textAlign="center";c.fillStyle="#69745f";c.fillText(i?"OST":"WEST",0,42);c.restore();
+    });
+    for(const w of match.arena.walls){
+      const x=w.x,y=w.y;c.fillStyle="#444e3e48";c.fillRect(x+3.8,y+5,w.w,w.h);
+    }
+    for(const w of match.arena.walls){
+      const {x,y,w:ww,h}=w;c.fillStyle="#35443d";c.fillRect(x,y,ww,h);
+      c.fillStyle="#596656";c.fillRect(x+1,y+1,ww-3,h-4);
+      c.fillStyle="#717b67";c.fillRect(x+2,y+2,ww-4,2);
+      line(c,x+2,y+2,x+2,y+h-2,"#808774",1);
+      if(ww>h){for(let u=x+36;u<x+ww-5;u+=40){line(c,u,y+2,u,y+h-3,"#414e42",1.15);line(c,u+1.5,y+2,u+1.5,y+h-4,"#77806f",.8);}}
+      else{for(let v=y+37;v<y+h-5;v+=40){line(c,x+2,v,x+ww-3,v,"#414e42",1.15);line(c,x+3,v+1.5,x+ww-3,v+1.5,"#77806f",.8);}}
+      for(const [u,v] of [[x+4,y+5],[x+ww-5,y+h-6]]){c.fillStyle="#3e4c3e";c.fillRect(u,v,1.7,1.7);}
+    }
+    c.strokeStyle="#475943";c.lineWidth=2.8;c.strokeRect(0,0,W,H);
+    for(const [cx,cy,sx,sy] of [[0,0,1,1],[W,0,-1,1],[0,H,1,-1],[W,H,-1,-1]]){
+      line(c,cx,cy,cx+sx*16,cy,"#26382c",3);line(c,cx,cy,cx,cy+sy*16,"#26382c",3);}
+    c.restore();
+  }
+  let background=null,lastArena=null,lastSeed=null;
+  function draw(canvas,g,slots){
+    const rect=canvas.getBoundingClientRect();if(rect.width<2)return;
+    const w=Math.round(rect.width*Math.min(window.devicePixelRatio||1,2)),h=Math.round(w*.6);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;background=null;}
+    if(!background||lastArena!==g.match.arena||lastSeed!==g.match.seed){
+      background=document.createElement("canvas");background.width=w;background.height=h;
+      const bc=background.getContext("2d");bc.scale(w/800,h/480);staticField(bc,g.match);
+      lastArena=g.match.arena;lastSeed=g.match.seed;
+    }
+    const c=canvas.getContext("2d");c.setTransform(1,0,0,1,0,0);c.drawImage(background,0,0);
+    c.setTransform(w/800,0,0,h/480,0,0);c.translate(15,9);c.scale(.9625,.9625);
+    for(const b of g.bullets){
+      const ux=b.vx/Engine.rules.bulletSpeed,uy=b.vy/Engine.rules.bulletSpeed;
+      line(c,b.x-ux*15,b.y-uy*15,b.x,b.y,b.owner?"#b95a358c":"#306ba49c",3.4);
+      c.beginPath();c.arc(b.x,b.y,3.2,0,Math.PI*2);c.fillStyle="#28372a";c.fill();
+      c.beginPath();c.arc(b.x-.3,b.y-.3,1.45,0,Math.PI*2);c.fillStyle="#ffeb96";c.fill();
+    }
+    g.tanks.forEach((t,i)=>{
+      if(t.hp>0)tank(c,t.x,t.y,t.bodyAngle,t.turretAngle,i,1,g.tick-t.lastShot<3?1:0,g.tick-t.lastHit<4);
+      else{c.save();c.translate(t.x,t.y);c.rotate(t.bodyAngle);box(c,-15,-11,30,22,4,"#495044");line(c,-8,-6,7,6,"#c4b68f",2);line(c,7,-6,-8,6,"#c4b68f",2);c.restore();}
+      const full=slots[i].name, label=full.length>17?full.slice(0,16)+"…":full;
+      c.font="bold 10.8px monospace";const tag=Math.ceil(c.measureText(label).width)+14;
+      const tx=Math.max(4,Math.min(796-tag,t.x-tag/2)),ty=t.y<40?t.y+21:t.y-36;
+      box(c,tx,ty,tag,15,3,"#23352e");c.fillStyle=palettes[i].light;c.fillRect(tx+3,ty+4,2,7);
+      c.textAlign="left";c.fillStyle="#f4f4e9";c.fillText(label,tx+8,ty+10.9);
+    });
+    for(const e of g.effects){
+      const age=(g.tick-e.tick)/15;if(age<0||age>=1)continue;c.save();c.globalAlpha=1-age;
+      const size=e.kind==="hit"?24:9;const r=2+age*size;
+      c.strokeStyle=e.kind==="hit"?"#fff1aa":"#fff5ca";c.lineWidth=2.5*(1-age)+.5;
+      c.beginPath();c.arc(e.x,e.y,r,0,Math.PI*2);c.stroke();
+      for(let k=0;k<6;k++){const a=k*Math.PI/3+e.tick*.4,ca=Math.cos(a),sa=Math.sin(a);
+        line(c,e.x+ca*r,e.y+sa*r,e.x+ca*(r+5),e.y+sa*(r+5),"#715434",1.7);}c.restore();
+    }
+  }
+  return {draw,portrait};
+})();
+
+"use strict";
+(()=>{
+  const $=id=>document.getElementById(id), $$=q=>Array.from(document.querySelectorAll(q));
+  const icons={
+    arena:"<path d='M9 3H4v5m11-5h5v5M4 16v5h5m6 0h5v-5'/><rect x='8' y='8' width='8' height='8' rx='1'/>",
+    book:"<path d='M3 5c4-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-5-2-9-1zM12 6v14'/>",
+    eye:"<path d='M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z'/><circle cx='12' cy='12' r='2.8'/>",
+    map:"<path d='m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15'/>",
+    expand:"<path d='M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4'/>",
+    play:"<path d='m7 4 13 8-13 8z' fill='currentColor' stroke='none'/>",
+    pause:"<path d='M6 4h4v16H6zm8 0h4v16h-4z' fill='currentColor' stroke='none'/>",
+    reset:"<path d='M4 10a8 8 0 1 1 1 8M4 4v6h6'/>",
+    speed:"<path d='M3 18a10 10 0 1 1 18 0M12 13l4-5'/><circle cx='12' cy='14' r='1.5'/>",
+    slots:"<path d='M3 7h6m4 0h8M3 17h11m4 0h3'/><circle cx='11' cy='7' r='2'/><circle cx='16' cy='17' r='2'/>",
+    upload:"<path d='M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5'/>",
+    download:"<path d='M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5'/>",
+    dice:"<rect x='3' y='3' width='18' height='18' rx='4'/><path d='M7.5 7.5h.1M12 12h.1m4.4 4.4h.1' stroke-width='3'/>",
+    swap:"<path d='M3 8h16l-4-4m6 12H5l4 4'/>",
+    trophy:"<path d='M7 3h10v5c0 4-2 6-5 6s-5-2-5-6zm10 2h4v3c0 2-2 4-5 4M7 5H3v3c0 2 2 4 5 4m4 2v5m-4 2h8'/>",
+    list:"<path d='M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1'/>",
+    chev:"<path d='m6 9 6 6 6-6'/>",close:"<path d='m6 6 12 12M18 6 6 18'/>",
+    copy:"<rect x='8' y='8' width='12' height='13' rx='2'/><path d='M16 8V3H3v13h5'/>"
+  };
+  function icon(name){return "<svg viewBox='0 0 24 24' aria-hidden='true'>"+(icons[name]||"")+"</svg>";}
+  $$("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
+  const slots=demoSlots.slice(), pending=[true,true], invalid=["",""], staged=[null,null], loadSeq=[0,0];
+  const names=["ChatGPT.js","DeepSeek.js"], guide=$("guideData").textContent.trim()+"\n";
+  let status="idle", speed=1, schedule=[],game, round=0, records=[], agents=[], epoch=0;
+  let initiated=false, actionTick=-1, actions=null, debt=0, gap=0, lastFrame=performance.now(), lastPaint="";
+  let seriesSeed=42, notice="", runtimeIssue="", checkingWorkers=true, cachedScore="";
+  const locked=()=>status==="running"||status==="paused";
+  const pad=n=>String(n).padStart(2,"0");
+  const prettyTime=secs=>pad(Math.floor(secs/60))+":"+pad(secs%60);
+  function setNotice(msg){notice=msg;const messages=[runtimeIssue,...invalid,notice].filter(Boolean);$("message").textContent=messages.join("\n");$("message").hidden=!messages.length;}
+  function toast(msg){$("fieldToast").textContent=msg;$("fieldToast").hidden=!msg;}
+  function readSeed(){const raw=$("seed").value.trim();return /^\d{1,10}$/.test(raw) && Number(raw)<=4294967295?Number(raw):null;}
+  function states(){
+    const ready=checkingWorkers||pending.some(Boolean),bad=!!runtimeIssue||invalid.some(Boolean)||readSeed()===null;
+    const label={idle:"Bereit",running:"Serie läuft",paused:"Pausiert",done:"Abgeschlossen"}[status];
+    $("phase").textContent=ready && status==="idle"?"Lädt …":bad && status==="idle"?"Setup prüfen":label;
+    $("phase").parentNode.dataset.state=status;
+    const playText={idle:"Serie starten",running:"Pausieren",paused:"Fortsetzen",done:"Erneut spielen"}[status];
+    $("play").querySelector("span").textContent=playText;
+    $("play").querySelector("i").innerHTML=icon(status==="running"?"pause":"play");
+    $("play").disabled=ready||bad;$("restart").disabled=status==="idle";
+    for(const id of ["rounds","seed","dice"])$(id).disabled=locked();
+    for(const i of [0,1]){
+      $("load"+i).disabled=locked()||pending[i];
+      $("forget"+i).hidden=!(invalid[i]||slots[i].origin!=="demo");$("forget"+i).disabled=locked()||pending[i];
+      $("name"+i).textContent=invalid[i]?"Dateifehler":slots[i].name;
+      $("file"+i).textContent=invalid[i]?(slots[i].file||names[i]):slots[i].origin==="demo"?"Integrierter Bot":slots[i].file+" · v"+slots[i].version;
+      $("source"+i).textContent=invalid[i]?"Fehler":pending[i]?"Lädt":{demo:"Demo",folder:"Ordner",manual:"Datei"}[slots[i].origin];
+      $("scoreName"+i).textContent=slots[i].name;
+    }
+    $("export").disabled=records.length===0;
+  }
+  function stopHosts(){for(const host of agents)if(host)host.stop();agents=[];}
+  function reset(){
+    epoch++;stopHosts();status="idle";round=0;records=[];initiated=false;actionTick=-1;actions=null;debt=0;gap=0;
+    seriesSeed=readSeed()??42;schedule=Engine.schedule(seriesSeed,Number($("rounds").value));game=Engine.fresh(schedule[0]);
+    $("resultRows").replaceChildren();$("tableWrap").hidden=true;$("emptyResult").hidden=false;$("protocol").open=false;
+    toast("");lastPaint="";cachedScore="";states();render(true);
+  }
+  function scores(){let a=0,b=0,d=0;for(const r of records){if(r.winner==="A")a++;else if(r.winner==="B")b++;else d++;}return [a,b,d];}
+  function score(){
+    const key=[status,round,records.length,schedule.length].join();
+    if(cachedScore===key)return;cachedScore=key;
+    const [a,b,d]=scores();$("score0").textContent=a;$("score1").textContent=b;$("ties").textContent=d;
+    $("progressText").textContent=records.length+" / "+schedule.length+" Duelle";
+    const bits=document.createDocumentFragment();
+    for(let j=0;j<schedule.length;j++){const m=document.createElement("span"),r=records[j];
+      m.className=r?(r.winner?r.winner.toLowerCase():"draw"):(j===round && locked()?"active":"");
+      m.title="Duell "+(j+1)+" · "+(r?r.winner?slots[r.winner==="A"?0:1].name:"Remis":schedule[j].arena.name);bits.append(m);}
+    $("markers").replaceChildren(bits);$("export").disabled=records.length===0;
+  }
+  function render(force=false){
+    const key=[epoch,round,game.tick,game.tanks[0].hp,game.tanks[1].hp,slots[0].name,slots[1].name].join();
+    if(force||key!==lastPaint){lastPaint=key;Art.draw($("field"),game,slots);
+      $("roundNo").textContent=pad(round+1);$("roundMax").textContent=pad(schedule.length);$("mapName").textContent=game.match.arena.name;
+      $("clock").textContent=prettyTime(Math.max(0,Math.ceil(Engine.rules.duration-game.tick/Engine.rules.hz)));
+      for(const i of [0,1]){const health=$("health"+i),hp=game.tanks[i].hp;
+        if(health.dataset.hp!==String(hp)){health.dataset.hp=hp;health.replaceChildren();health.setAttribute("aria-label",hp+" von 3 Trefferpunkten");
+          for(let j=0;j<Engine.rules.maxHP;j++){const pip=document.createElement("b");if(j>=hp)pip.className="empty";health.append(pip);}}
+      }
+    }score();
+  }
+  function row(r){
+    const tr=document.createElement("tr"),west=r.startA==="west";
+    const winner=r.winner?slots[r.winner==="A"?0:1].name:"Remis";
+    const values=[pad(r.duel),r.map,west?"West":"Ost",winner,r.hp.join(" / "),r.seconds.toLocaleString("de-DE",{maximumFractionDigits:1})+" s",r.reason+(r.faults.length?" · "+r.faults.join(" | "):"")];
+    values.forEach((v,j)=>{const td=document.createElement("td");td.textContent=v;if(j===3&&r.winner)td.className="won-"+r.winner.toLowerCase();tr.append(td);});
+    $("resultRows").append(tr);$("emptyResult").hidden=true;$("tableWrap").hidden=false;
+  }
+  function finish(outcome,errors=[]){
+    const w=outcome.winner, winner=w===null?null:w===0?"A":"B";
+    const r={duel:round+1,pair:game.match.pair,leg:game.match.leg+1,map:game.match.arena.name,scenarioSeed:game.match.seed,
+      startA:Engine.context(game,0).side,startB:Engine.context(game,1).side,winner,reason:outcome.reason,
+      hp:game.tanks.map(t=>t.hp),ticks:game.tick,seconds:Number((game.tick/Engine.rules.hz).toFixed(3)),
+      shots:game.tanks.map(t=>t.shots),hitsOnOpponent:game.tanks.map(t=>t.hits),selfHits:game.tanks.map(t=>t.selfHits),faults:errors};
+    records.push(r);row(r);stopHosts();initiated=false;game.outcome=outcome;
+    if(records.length===schedule.length){
+      status="done";const [a,b,d]=scores();
+      toast((a===b?"Serie unentschieden":slots[a>b?0:1].name+" gewinnt die Serie")+" · "+a+" : "+b+" · "+d+" Remis");
+      $("protocol").open=true;states();
+    }else{gap=1.25;toast("Duell "+pad(round+1)+" · "+(winner?slots[w].name+" gewinnt":"Remis")+" · "+outcome.reason);}
+    if(errors.length)setNotice("Duell "+(round+1)+" · "+errors.join(" | "));
+    render(true);
+  }
+  function faults(replies){
+    const bad=replies.map(r=>r.status==="rejected");if(!bad.some(Boolean))return false;
+    const messages=replies.flatMap((r,i)=>r.status==="rejected"?[(i?"B":"A")+" ("+slots[i].name+"): "+(r.reason?.message||r.reason)]:[]);
+    finish({winner:bad[0]&&bad[1]?null:bad[0]?1:0,reason:bad[0]&&bad[1]?"Beide Bot-Fehler":"Bot-Fehler"},messages);return true;
+  }
+  async function initRound(token){
+    agents=[null,null];const hosts=agents;
+    const replies=await Promise.allSettled(slots.map(async(item,i)=>{
+      const host=new AgentHost(canonicalSource(item));hosts[i]=host;await host.ask("init",Engine.context(game,i));
+    }));
+    if(token!==epoch)return false;
+    if(faults(replies))return false;initiated=true;return true;
+  }
+  async function decision(token){
+    const replies=await Promise.allSettled(agents.map((h,i)=>h.ask("act",Engine.observe(game,i))));
+    if(token!==epoch)return false;
+    if(faults(replies))return false;actions=replies.map(r=>r.value);actionTick=game.tick;return true;
+  }
+  async function frame(now){
+    const dt=Math.max(0,Math.min(.16,(now-lastFrame)/1000));lastFrame=now;
+    const token=epoch;
+    try{
+      if(status==="running"){
+        if(game.outcome){
+          gap-=dt*Math.min(speed,5);
+          if(gap<=0){round++;game=Engine.fresh(schedule[round]);actionTick=-1;initiated=false;debt=0;toast("");render(true);}
+        }else{
+          debt=Math.min(90,debt+dt*speed*Engine.rules.hz);
+          if(!initiated && !(await initRound(token)))return;
+          const n=Math.min(60,Math.floor(debt)),stride=Engine.rules.hz/Engine.rules.decisionHz;
+          for(let k=0;k<n && status==="running" && token===epoch;k++){
+            if(game.tick%stride===0 && actionTick!==game.tick && !(await decision(token)))break;
+            if(token!==epoch||status!=="running")break;
+            Engine.step(game,actions);debt=Math.max(0,debt-1);
+            if(game.outcome){finish(game.outcome);break;}
+          }
+        }
+      }
+    }catch(err){if(token===epoch){stopHosts();status="idle";setNotice("Die Serie wurde angehalten. "+String(err?.message||err));states();}}
+    finally{render();requestAnimationFrame(frame);}
+  }
+  function toggle(){
+    if($("play").disabled)return;
+    if(status==="running"){
+      status="paused";debt=0;toast("Pause · Duell "+pad(round+1));
+    }else if(status==="paused"){
+      status="running";lastFrame=performance.now();toast(game.outcome?"Nächstes Duell folgt …":"");
+    }else{
+      reset();setNotice("");status="running";lastFrame=performance.now();
+    }
+    states();render();
+  }
+  $("play").onclick=toggle;$("restart").onclick=()=>{
+    if(locked()&&!confirm("Laufende Serie verwerfen und zur Aufstellung zurückkehren?"))return;
+    reset();setNotice("");
+  };
+  $$("[data-speed]").forEach(el=>el.onclick=()=>{speed=Number(el.dataset.speed);$$("[data-speed]").forEach(b=>b.setAttribute("aria-pressed",String(b===el)));});
+  $("rounds").onchange=()=>{reset();setNotice("");};
+  $("seed").oninput=()=>{if(readSeed()!==null){reset();setNotice("");}else{states();setNotice("Bitte einen ganzzahligen Seed von 0 bis 4294967295 eingeben.");}};
+  $("dice").onclick=()=>{const x=new Uint32Array(1);crypto.getRandomValues(x);$("seed").value=x[0];reset();setNotice("");};
+  document.addEventListener("keydown",e=>{
+    if(e.code==="Space"&&!e.repeat&&!$("guideDialog").open&&!e.target.closest("button,input,select,textarea,summary,a,[contenteditable]")){
+      e.preventDefault();toggle();}
+  });
+  $("expand").hidden=!document.fullscreenEnabled;
+  $("expand").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $("arenaCard").requestFullscreen();}
+    catch{setNotice("Der Browser erlaubt die Vollbildansicht hier nicht.");}};
+  const paintAgain=()=>render(true);window.addEventListener("resize",paintAgain);document.addEventListener("fullscreenchange",paintAgain);
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(paintAgain).observe($("field"));
+
+  function download(filename,data,mime){
+    const u=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement("a");a.href=u;a.download=filename;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+  }
+  $("export").onclick=()=>{
+    const [a,b,d]=scores();
+    const report={engine:"Ricochet 1.0.0",apiVersion:1,seed:seriesSeed,plannedDuels:schedule.length,
+      completedDuels:records.length,complete:records.length===schedule.length,rules:Engine.rules,
+      bots:slots.map((s,i)=>({slot:i?"B":"A",name:s.name,version:s.version,source:s.origin,file:s.file||null,
+        factoryFNV1a32:fingerprint(s.factory)})),
+      score:{winsA:a,draws:d,winsB:b},schedule:schedule.map(m=>({pair:m.pair,leg:m.leg+1,seed:m.seed,
+        map:m.arena.name,walls:m.arena.walls,startsWestEast:m.starts,startA:m.leg?"east":"west"})),duels:records};
+    download("Ricochet-Serie-"+seriesSeed+".json",JSON.stringify(report,null,2),"application/json");
+  };
+  const dialog=$("guideDialog");$("guideText").textContent=guide;
+  $("navGuide").onclick=()=>{if(status==="running")toggle();dialog.showModal();};
+  $("closeGuide").onclick=()=>dialog.close();
+  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+  $("saveGuide").onclick=()=>download("Bot-Anleitung.md",guide,"text/markdown;charset=utf-8");
+  $("copyGuide").onclick=async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(guide);ok=true;}catch{
+      const t=document.createElement("textarea");t.value=guide;dialog.append(t);t.select();
+      try{ok=document.execCommand("copy");}catch{}t.remove();
+    }
+    if(!ok){$("fullGuide").open=true;const r=document.createRange();r.selectNodeContents($("guideText"));getSelection().removeAllRanges();getSelection().addRange(r);}
+    $("copyGuide").textContent=ok?"Anleitung kopiert":"Markiert · Strg/Cmd+C";setTimeout(()=>{$("copyGuide").innerHTML="<i data-icon='copy'>"+icon("copy")+"</i>Für Modell kopieren";},2400);
+  };
+
+  // Klassische Nachbarskripte funktionieren auch beim Doppelklick über file://.
+  // Sie melden ausschließlich die Factory an. Gespielt wird in frischen Workern.
+  Object.defineProperty(window,"TankArena",{value:Object.freeze({register(p){
+    const e=document.currentScript, key=e?.dataset.botSlot;
+    if(key!=="0" && key!=="1")throw Error("Kein Bot-Platz für die Registrierung.");
+    const i=Number(key);
+    try{if(staged[i])throw Error("Mehrfache Registrierung.");staged[i]=pluginMeta(p);}
+    catch(err){invalid[i]=names[i]+" · "+err.message;}
+  }})});
+  function auto(i){
+    const el=document.createElement("script");el.dataset.botSlot=String(i);el.async=true;el.src="./"+names[i];
+    const done=found=>{
+      if(found){
+        if(!staged[i]&&!invalid[i])invalid[i]=names[i]+" · Die Datei enthält keinen gültigen Aufruf von TankArena.register(...).";
+        if(staged[i]&&!invalid[i])slots[i]={...staged[i],file:names[i],origin:"folder"};
+      }
+      pending[i]=false;el.remove();states();setNotice(notice);render(true);
+    };
+    el.onload=()=>done(true);el.onerror=()=>done(false);document.head.append(el);
+  }
+  for(const i of [0,1]){
+    Art.portrait($("portrait"+i),i);
+    $("load"+i).onclick=()=>$("input"+i).click();
+    $("forget"+i).onclick=()=>{invalid[i]="";slots[i]=demoSlots[i];reset();setNotice("");};
+    $("input"+i).onchange=async e=>{
+      const f=e.target.files[0];e.target.value="";if(!f||locked())return;
+      const seq=++loadSeq[i];pending[i]=true;states();let host;
+      try{
+        if(f.size>524288)throw Error("Datei größer als 512 KiB.");
+        const source=await f.text();host=new AgentHost(source);
+        const p=await host.ask("inspect",null);host.stop();host=null;
+        // Die kanonische Factory wird wie beim Ordnerstart geprüft.
+        host=new AgentHost(canonicalSource(p));await host.ask("init",Engine.context(Engine.fresh(schedule[0]),i));
+        if(seq===loadSeq[i]){slots[i]={...p,file:f.name,origin:"manual"};invalid[i]="";reset();setNotice("");}
+      }catch(err){
+        if(seq===loadSeq[i]){invalid[i]="Bot "+(i?"B":"A")+" · "+f.name+" · "+(err.message||err);slots[i]={...demoSlots[i],file:f.name};reset();setNotice("");}
+      }finally{if(host)host.stop();if(seq===loadSeq[i])pending[i]=false;states();render(true);}
+    };
+  }
+  async function checkWorkers(){
+    let probe;
+    try{probe=new AgentHost(canonicalSource(demoSlots[0]));await probe.ask("inspect",null);}
+    catch{runtimeIssue="Diese Browseransicht kann die Bot-Prozesse nicht starten. Öffne Arena.html aus dem entpackten Ordner in einem aktuellen Desktopbrowser.";}
+    finally{if(probe)probe.stop();checkingWorkers=false;states();setNotice(notice);}
+  }
+  reset();auto(0);auto(1);checkWorkers();requestAnimationFrame(frame);
+})();
+
+</script></body></html>
