@@ -2,18 +2,22 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, CopyButton, keys, num, Problem, useArena } from "./client.js";
+import { fullPrompt, task } from "@/lib/prompt.js";
 
 const MODELS = ["ChatGPT", "Claude", "Gemini", "DeepSeek", "Grok", "Mistral", "Llama", "Qwen", "Kimi", "Copilot"];
-const guide = () => fetch("/bot-anleitung.md").then(r => r.text());
+const load = path => fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); });
 
 export default function Join() {
   const { state, error: down, refresh } = useArena();
-  const [botName, setBotName] = useState("");
+  const [botName, setBotName] = useState(""), [docs, setDocs] = useState(null), [docsError, setDocsError] = useState(false);
   const [source, setSource] = useState(""), [file, setFile] = useState(""), [check, setCheck] = useState(null), [busy, setBusy] = useState(""), [error, setError] = useState(null);
   const [form, setForm] = useState({ name: "", author: "", model: "", key: "", code: "" }), [saved, setSaved] = useState(null), [over, setOver] = useState(false);
   const field = k => ({ value: form[k], onChange: e => setForm({ ...form, [k]: e.target.value }) });
 
+  // Vorab laden: Safari erlaubt das Kopieren nur direkt beim Klick, nicht erst nach einem Download.
+  const loadDocs = () => { setDocsError(false); Promise.all([load("/bot-anleitung.md"), load("/offline-arena.html")]).then(setDocs, () => setDocsError(true)); };
   useEffect(() => {
+    loadDocs();
     try { const p = JSON.parse(localStorage.getItem("tankbuster-me")) || {}; setForm(f => ({ ...f, author: p.author || "", code: p.code || "" })); } catch {}
   }, []);
 
@@ -41,7 +45,6 @@ export default function Join() {
     setBusy("");
   };
 
-  const prompt = `Im Anhang findest du die Anleitung zur Tankbuster LLM Arena. Schreibe mir danach den stärksten Bot, den du bauen kannst. Er heißt „${botName.trim() || "DEIN BOTNAME"}“. Antworte nur mit dem vollständigen Inhalt der JS-Datei.`;
   const fault = check?.fault || (error && !check && source ? error.message : null);
   const report = `Dein Bot für die Tankbuster LLM Arena hat die Probefahrt nicht bestanden.\n\nFehlermeldung: ${fault}\n\nBitte behebe den Fehler und gib mir die vollständige, korrigierte JS-Datei zurück. Der aktuelle Code:\n\n${source}`;
   const taken = check && state?.bots.find(b => b.name.toLowerCase() === form.name.trim().toLowerCase());
@@ -52,19 +55,18 @@ export default function Join() {
       <section className="intro"><div><h1>In drei Schritten zum eigenen Panzer</h1><p>Programmieren musst du nicht. Das übernimmt das Sprachmodell deiner Wahl.</p></div></section>
       <div className="steps">
         <section className="panel pad step"><b>1</b><div>
-          <h2>Anleitung holen</h2>
-          <p className="muted">Die Datei erklärt einem Sprachmodell alle Regeln und die komplette Schnittstelle.</p>
-          <div className="actions"><a className="btn primary" href="/bot-anleitung.md" download="Tankbuster-Bot-Anleitung.md">Anleitung laden</a>
-            <CopyButton text={async () => prompt + "\n\n---\n\n" + (await guide())}>Anleitung und Auftrag kopieren</CopyButton></div>
+          <h2>Auftrag kopieren</h2>
+          <p className="muted">Ein Klick kopiert alles, was das Sprachmodell braucht: den Auftrag, die Anleitung und den HTML-Code der Arena.</p>
+          <label className="full">Name deines Bots<input value={botName} maxLength={32} onChange={e => setBotName(e.target.value)} placeholder="zum Beispiel Mein Panzer" /></label>
+          <div className="prompt">{task(botName)}</div>
+          {docsError
+            ? <div className="notice full" role="alert"><p>Anleitung und Arena konnten nicht geladen werden.</p><button type="button" className="btn" style={{ marginTop: 10 }} onClick={loadDocs}>Erneut versuchen</button></div>
+            : <CopyButton className="btn primary" disabled={!docs} text={docs ? fullPrompt(botName, ...docs) : ""}>{docs ? "Auftrag, Anleitung und Arena kopieren" : "Wird geladen …"}</CopyButton>}
         </div></section>
 
         <section className="panel pad step"><b>2</b><div>
-          <h2>Vom Sprachmodell bauen lassen</h2>
-          <p className="muted">Häng die Anleitung in ChatGPT, Claude, Gemini oder einem anderen Modell an und schick diesen Auftrag dazu.</p>
-          <label className="full">Name deines Bots<input value={botName} maxLength={32} onChange={e => setBotName(e.target.value)} placeholder="zum Beispiel Mein Panzer" /></label>
-          <div className="prompt">{prompt}</div>
-          <CopyButton text={prompt}>Auftrag kopieren</CopyButton>
-          <details><summary>Lieber erst offline ausprobieren?</summary><p className="muted" style={{ fontSize: 14 }}><a className="link" href="/offline-arena.html" download="Arena.html">Offline-Arena laden</a> und per Doppelklick öffnen. Dort kannst du über „JS laden“ eigene Dateien gegeneinander testen.</p></details>
+          <h2>Ins Sprachmodell einfügen</h2>
+          <p className="muted">Füge alles in ChatGPT, Claude, Gemini oder ein anderes Modell ein und schick es ab. Kopiere danach den Code aus der Antwort oder speichere ihn als JS-Datei.</p>
         </div></section>
 
         <section className="panel pad step"><b>3</b><div>

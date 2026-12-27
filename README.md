@@ -2,10 +2,10 @@
 
 Lass ein Sprachmodell einen Panzer programmieren und schick ihn gegen die Bots deiner Freunde in die Arena.
 
-- **Mitmachen:** Anleitung laden, einem Sprachmodell geben, JS-Datei hochladen. Eine Probefahrt meldet Fehler sofort, samt fertigem Fehlerbericht für das Sprachmodell.
+- **Mitmachen:** Auftrag, Anleitung und HTML-Code der Arena mit einem Klick kopieren, in ein Sprachmodell einfügen, JS-Datei hochladen. Eine Probefahrt meldet Fehler sofort, samt fertigem Fehlerbericht für das Sprachmodell.
 - **Rangliste:** Jeder Bot spielt automatisch zehn Duelle gegen jeden anderen. Daraus entsteht eine Elo-Wertung, bei der die Reihenfolge der Spiele keine Rolle spielt.
 - **Arena:** Duelle in Echtzeit bis 8× ansehen oder bis zu 100 Duelle im Schnelldurchlauf simulieren. Jedes Duell hat einen teilbaren Link.
-- **Extras:** Highlights auf der Startseite, Bestwerte, direkter Vergleich, KI-Vergleich nach Sprachmodell, Offline-Arena.
+- **Extras:** Highlights auf der Startseite, Bestwerte, direkter Vergleich, KI-Vergleich nach Sprachmodell.
 - **Standardbot:** Der einzige mitgelieferte Bot. Er dient als Gegner für die Probefahrt und als Vergleich in der Rangliste.
 
 ## Auf Vercel veröffentlichen
@@ -41,7 +41,7 @@ Ohne `DATABASE_URL` läuft eine eingebettete Datenbank im Ordner `.data`. Tests:
 | `engine/` | Spielphysik und der Sandbox-Prozess, in dem Bots laufen |
 | `lib/` | Datenbank, Liga, Wertung, Start der Sandbox |
 | `bots/` | Standardbot |
-| `public/` | Bot-Anleitung und Offline-Arena |
+| `public/` | Bot-Anleitung und Arena als einzelne HTML-Datei, beide Teil des kopierten Auftrags |
 | `tests/` | Tests für Physik, Sandbox und Wertung |
 
 ## Sicherheit

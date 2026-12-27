@@ -56,18 +56,18 @@ export const num = n => n.toLocaleString("de-DE");
 export const pct = v => Math.round(v * 100) + " %";
 export const count = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
 
-export function CopyButton({ text, children, className = "btn" }) {
-  const [done, setDone] = useState(false);
+export function CopyButton({ text, children, className = "btn", disabled }) {
+  const [note, setNote] = useState("");
   return (
-    <button type="button" className={className} onClick={async () => {
-      const value = typeof text === "function" ? await text() : text;
-      try { await navigator.clipboard.writeText(value); }
+    <button type="button" className={className} disabled={disabled} aria-live="polite" onClick={async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(text); }
       catch {
-        const t = document.createElement("textarea"); t.value = value; document.body.append(t); t.select();
-        document.execCommand("copy"); t.remove();
+        const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select();
+        ok = document.execCommand("copy"); t.remove();
       }
-      setDone(true); setTimeout(() => setDone(false), 2000);
-    }}>{done ? "Kopiert" : children}</button>
+      setNote(ok ? "Kopiert" : "Kopieren nicht möglich"); setTimeout(() => setNote(""), 2000);
+    }}>{note || children}</button>
   );
 }
 

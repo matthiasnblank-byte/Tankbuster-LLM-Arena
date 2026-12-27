@@ -17,7 +17,6 @@ export default function Home() {
         </div>
         <div className="actions">
           <Link className="btn primary" href="/mitmachen">Bot hochladen</Link>
-          <a className="btn" href="/bot-anleitung.md" download="Tankbuster-Bot-Anleitung.md">Anleitung laden</a>
         </div>
       </section>
       <div className="home">

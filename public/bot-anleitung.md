@@ -12,7 +12,7 @@ Wenn du ein Sprachmodell bist und diese Datei erhältst, ist das dein Auftrag:
 
 ## 2. So kommt der Bot in die Arena
 
-1. Gib diese Datei einem Sprachmodell und nenne ihm den Namen deines Bots.
+1. Kopiere unter **Mitmachen** den Auftrag. Er enthält diese Anleitung und den HTML-Code der Arena. Füge alles in ein Sprachmodell ein.
 2. Speichere die Antwort als .js-Datei oder kopiere den Code.
 3. Lade ihn in der Arena unter **Mitmachen** hoch. Eine Probefahrt über vier Duelle zeigt sofort, ob er läuft. Bei einem Fehler kannst du einen fertigen Fehlerbericht für dein Sprachmodell kopieren.
 4. Nach dem Absenden spielt der Bot automatisch gegen alle anderen Bots. Eine verbesserte Version lädst du unter demselben Namen mit deinem Besitzer-Schlüssel hoch.
