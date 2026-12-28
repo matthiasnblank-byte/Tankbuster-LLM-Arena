@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api, CopyButton, keys, num, Problem, useArena } from "./client.js";
 import { benchmarkPrompt, benchmarkTask, fullPrompt, task } from "@/lib/prompt.js";
-import { COMPANIES, EFFORTS } from "@/lib/benchmark.js";
+import { COMPANIES, EFFORTS, LIMITS, msPerMove } from "@/lib/benchmark.js";
 
 const MODELS = ["ChatGPT", "Claude", "Gemini", "DeepSeek", "Grok", "Mistral", "Llama", "Qwen", "Kimi", "Copilot"];
 const load = path => fetch(path).then(r => { if (!r.ok) throw new Error(path); return r.text(); });
@@ -18,6 +18,7 @@ export default function Join() {
 }
 
 function Steps({ one }) {
+  const league = one ? "oneshot" : "free", limits = LIMITS[league];
   const { state, error: down, refresh } = useArena();
   const [botName, setBotName] = useState(""), [docs, setDocs] = useState(null), [docsError, setDocsError] = useState(false);
   const [source, setSource] = useState(""), [file, setFile] = useState(""), [check, setCheck] = useState(null), [busy, setBusy] = useState(""), [error, setError] = useState(null);
@@ -34,20 +35,20 @@ function Steps({ one }) {
   const test = async text => {
     setSource(text); setCheck(null); setError(null); setSaved(null); setBusy("check");
     try {
-      const r = await api("/api/check", { json: { source: text } });
+      const r = await api("/api/check", { json: { source: text, league } });
       setCheck(r); setForm(f => ({ ...f, name: r.meta.name.slice(0, 32), key: keys.byName(r.meta.name) }));
     } catch (e) { setError(e); }
     setBusy("");
   };
   const take = f => {
     if (!f) return;
-    if (f.size > 512 * 1024) { setError(new Error("Die Datei ist größer als 512 KiB.")); return; }
+    if (f.size > limits.kb * 1024) { setError(new Error(`Die Datei ist größer als ${limits.kb} KiB.`)); setSource(""); setCheck(null); setFile(""); return; }
     setFile(f.name); f.text().then(test);
   };
   const submit = async e => {
     e.preventDefault(); setBusy("save"); setError(null);
     try {
-      const r = await api("/api/bots", { json: { ...form, key: form.key || keys.byName(form.name), league: one ? "oneshot" : "free", source } });
+      const r = await api("/api/bots", { json: { ...form, key: form.key || keys.byName(form.name), league, source } });
       if (r.key) keys.set(r.id, r.name, r.key);
       try { localStorage.setItem("tankbuster-me", JSON.stringify({ author: form.author, code: form.code })); } catch {}
       setSaved(r); setCheck(null); refresh();
@@ -55,7 +56,7 @@ function Steps({ one }) {
     setBusy("");
   };
 
-  const fault = check?.fault || (error && !check && source ? error.message : null);
+  const fault = check?.fault || (error && !check ? error.message : null);
   const report = `Dein Bot für die Tankbuster LLM Arena hat die Probefahrt nicht bestanden.\n\nFehlermeldung: ${fault}\n\nBitte behebe den Fehler und gib mir die vollständige, korrigierte JS-Datei zurück. Der aktuelle Code:\n\n${source}`;
   const taken = !one && check && state?.bots.find(b => b.name.toLowerCase() === form.name.trim().toLowerCase());
 
@@ -78,7 +79,7 @@ function Steps({ one }) {
           <h2>Auftrag kopieren</h2>
           <p className="muted">Ein Klick kopiert alles, was das Sprachmodell braucht: den Auftrag, die Anleitung und den HTML-Code der Arena.</p>
           {one ? <>
-            <p className="muted">Der Text ist für alle Modelle gleich. Er verlangt maximale Qualität und erlaubt alle eingebauten Werkzeuge, aber kein Internet und kein Wissen aus anderen Chats oder dem Systemprompt.</p>
+            <p className="muted">Der Text ist für alle Modelle gleich. Er verlangt maximale Qualität und erlaubt alle eingebauten Werkzeuge, aber kein Internet und kein Wissen aus anderen Chats oder dem Systemprompt. Der fertige Bot muss schnell und schlank sein: im Mittel 2 ms pro Zug, höchstens {limits.budget / 1000} s pro Duell und {limits.kb} KiB.</p>
             <details><summary>Auftrag lesen</summary><div className="prompt">{benchmarkTask}</div></details>
           </> : <>
             <label className="full">Name deines Bots<input value={botName} maxLength={32} onChange={e => setBotName(e.target.value)} placeholder="zum Beispiel Mein Panzer" /></label>
@@ -112,10 +113,10 @@ function Steps({ one }) {
             </div></details>
             {busy === "check" && <p className="notice good full" aria-live="polite">Probefahrt läuft …</p>}
             {fault && !busy && <div className="notice full" role="alert"><p><b>{one && check ? "Der Bot macht in der Probefahrt einen Fehler." : "Probefahrt nicht bestanden."}</b> {fault}</p>
-              {!one ? <div style={{ marginTop: 10 }}><CopyButton text={report}>Fehlerbericht für dein Sprachmodell kopieren</CopyButton></div>
+              {!one ? source && <div style={{ marginTop: 10 }}><CopyButton text={report}>Fehlerbericht für dein Sprachmodell kopieren</CopyButton></div>
                 : <p>{check ? "Er darf trotzdem antreten. Duelle mit einem Fehler zählen als verloren." : "So kann er nicht antreten. Nachbessern gilt nicht als One-Shot, starte also einen neuen Versuch in einem leeren Chat."}</p>}</div>}
             {check && (one || !check.fault) && <>
-              {!check.fault && <p className="notice good full"><b>Probefahrt bestanden.</b> {check.meta.name} holt gegen den {check.opponent} {check.wins} von 4 Duellen{check.draws ? ` und ${check.draws} Remis` : ""} und braucht {check.ms.toLocaleString("de-DE")} ms pro Zug.{check.ms > 8 && " Das ist knapp: Ab etwa 11 ms verliert er lange Duelle wegen Zeitüberschreitung."}</p>}
+              {!check.fault && <p className="notice good full"><b>Probefahrt bestanden.</b> {check.meta.name} holt gegen den {check.opponent} {check.wins} von 4 Duellen{check.draws ? ` und ${check.draws} Remis` : ""} und braucht {check.ms.toLocaleString("de-DE")} ms pro Zug.{check.ms > limits.warn && ` Das ist knapp: Ab etwa ${Math.floor(msPerMove(league))} ms verliert er lange Duelle wegen Zeitüberschreitung.`}</p>}
               <form className="fields full" onSubmit={submit}>
                 {one ? <>
                   <div className="pair">{pick("company", "Firma", "zum Beispiel Anthropic", 32)}{pick("family", "Modellreihe", "zum Beispiel Opus", 32)}</div>

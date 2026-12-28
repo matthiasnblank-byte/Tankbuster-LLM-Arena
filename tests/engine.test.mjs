@@ -32,7 +32,7 @@ test("Duelle sind deterministisch und in Teilstücken identisch", async () => {
   const all = strip(await playDuels(src, 7, 0, 4));
   const parts = strip([...(await playDuels(src, 7, 0, 1)), ...(await playDuels(src, 7, 1, 4))]);
   assert.deepEqual(all, parts);
-  const [{ duel, replay }] = await playDuels(src, 7, 2, 3, true);
+  const [{ duel, replay }] = await playDuels(src, 7, 2, 3, { record: true });
   assert.equal(duel.t, all[2].t);
   assert.ok(Math.abs((replay.frames.length - 1) / 30 - duel.t) < 0.06);
   assert.deepEqual([replay.frames.at(-1)[4], replay.frames.at(-1)[9]], duel.hp);
@@ -63,6 +63,18 @@ test("Endlosschleife, falsche Aktion und Speicherbombe verlieren nur das Duell",
     assert.match(duel.faults[1], re);
     assert.equal(duel.faults[0], null);
   }
+});
+
+test("Benchmark-Bots haben ein kleineres Rechenzeit-Budget und Größenlimit", async () => {
+  // Der zweite Bot rechnet absichtlich zu lange.
+  const probe = async n => (await playDuels([wrap(`return function(s){ let x=0; for(let i=0;i<${n};i++) x+=Math.sqrt(i); return {move:{x:0,y:0},aim:x*0,fire:false}; }`), wrap(idle.replace("return", "return function(){return") + "}")], 1, 0, 1, { leagues: ["oneshot", "free"] }))[0].duel;
+  const quick = await probe(1000);
+  assert.equal(quick.faults, undefined);
+  const slow = await probe(3e7);
+  assert.match(slow.faults[0], /Budget von 3 s/);
+  const big = example + "// " + "x".repeat(110 * 1024);
+  await assert.rejects(inspectBot(big, "oneshot"), /100 KiB/);
+  assert.equal((await inspectBot(big)).name, "Beispiel");
 });
 
 test("Bots erreichen weder Prozess noch Netzwerk noch Umgebung", async () => {

@@ -7,7 +7,11 @@ import vm from "node:vm";
 import fs from "node:fs";
 import * as Engine from "./engine.mjs";
 
-const LIMITS = { load: 2000, decision: 1500, duelBudget: 5000 };
+const LIMITS = { load: 2000, decision: 1500 };
+// Gezählt wird Prozessorzeit: Ist der Server ausgelastet, soll das keinen Bot Duelle kosten.
+// Nur falls ein Duell doppelt so lange dauert wie das Budget, bricht es zum Schutz des Servers ab.
+const cpu = process.threadCpuUsage ? () => { const u = process.threadCpuUsage(); return (u.user + u.system) / 1000; } : () => performance.now();
+
 
 function write(line) {
   const buf = Buffer.from(line + "\n");
@@ -63,9 +67,10 @@ const {__inspect, __init, __act} = (() => {
 })();`;
 
 class Bot {
-  constructor(index, source) {
+  constructor(index, source, budget) {
     this.index = index;
-    this.spent = 0;
+    this.budget = budget;
+    this.spent = this.wall = 0;
     this.calls = 0;
     this.ctx = vm.createContext(vm.constants.DONT_CONTEXTIFY, {
       microtaskMode: "afterEvaluate", codeGeneration: { strings: false, wasm: false },
@@ -75,7 +80,7 @@ class Bot {
     this.run(source, LIMITS.load, "Laden", "bot.js");
   }
   run(code, timeout, what, filename = "arena.js") {
-    const t = performance.now();
+    const t = cpu(), w = performance.now();
     try {
       return vm.runInContext(code, this.ctx, { timeout: Math.max(1, Math.ceil(timeout)), filename });
     } catch (e) {
@@ -83,7 +88,7 @@ class Bot {
       const line = /bot\.js:(\d+)/.exec(String(e?.stack || ""))?.[1];
       throw Error((String(e?.message ?? e) + (line ? ` (Zeile ${line})` : "")).slice(0, 230));
     } finally {
-      this.spent += performance.now() - t;
+      this.spent += cpu() - t; this.wall += performance.now() - w;
     }
   }
   call(fn, data, timeout, what) {
@@ -94,12 +99,12 @@ class Bot {
     if (!r.ok) throw Error(String(r.message));
     return r.value;
   }
-  init(ctx) { this.call("__init", ctx, LIMITS.load, "create"); this.spent = 0; }
+  init(ctx) { this.call("__init", ctx, LIMITS.load, "create"); this.spent = this.wall = 0; }
   act(view) {
-    const left = LIMITS.duelBudget - this.spent;
-    if (left <= 0) throw Error(`Rechenzeit-Budget von ${LIMITS.duelBudget / 1000} s pro Duell verbraucht.`);
+    const left = Math.min(this.budget - this.spent, 2 * this.budget - this.wall);
+    if (left <= 0) throw Error(`Rechenzeit-Budget von ${this.budget / 1000} s pro Duell verbraucht.`);
     this.calls++;
-    const a = this.call("__act", view, Math.min(LIMITS.decision, left), "Entscheidung");
+    const a = this.call("__act", view, LIMITS.decision, "Entscheidung");
     // Zweite Prüfung außerhalb des Bot-Kontexts.
     const c = v => Math.max(-1, Math.min(1, Number(v)));
     const action = { move: { x: c(a?.move?.x), y: c(a?.move?.y) }, aim: Number(a?.aim), fire: a?.fire === true };
@@ -108,13 +113,13 @@ class Bot {
   }
 }
 
-function playDuel(match, index, sources, record) {
+function playDuel(match, index, { sources, budgets, record }) {
   const g = Engine.fresh(match);
   const faults = [null, null], bots = [null, null];
   const each = fn => [0, 1].map(i => { try { return fn(i); } catch (e) { faults[i] = e.message; return null; } });
   const frames = record ? [Engine.encodeFrame(g)] : null, events = record ? [] : null;
 
-  each(i => { bots[i] = new Bot(i, sources[i]); bots[i].init(Engine.context(g, i)); });
+  each(i => { bots[i] = new Bot(i, sources[i], budgets[i]); bots[i].init(Engine.context(g, i)); });
   let actions = null;
   const stride = Engine.rules.hz / Engine.rules.decisionHz;
   while (!g.outcome && !faults[0] && !faults[1]) {
@@ -150,6 +155,6 @@ if (job.mode === "inspect") {
   catch (e) { write(JSON.stringify({ error: e.message })); }
 } else {
   const plan = Engine.schedule(job.seed, job.to);
-  for (let i = job.from; i < job.to; i++) write(JSON.stringify(playDuel(plan[i], i, job.sources, job.record)));
+  for (let i = job.from; i < job.to; i++) write(JSON.stringify(playDuel(plan[i], i, job)));
 }
 process.exit(0);

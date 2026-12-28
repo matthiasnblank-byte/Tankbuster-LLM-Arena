@@ -31,6 +31,6 @@ test("Mit dem kopierten Arena-Code lässt sich ein Bot wie beschrieben testen", 
 
 test("Benchmark-Auftrag enthält alle Regeln und dieselben Unterlagen", () => {
   const b = benchmarkPrompt(read("public/bot-anleitung.md"), read("public/offline-arena.html"));
-  for (const part of ["Kein Internet", "Systemprompt", "Keine anderen Chats", "Unteragenten", "### Statischer Kontext ctx", "const Engine = (() => {"]) assert.ok(b.includes(part), part);
+  for (const part of ["Kein Internet", "Systemprompt", "Keine anderen Chats", "Unteragenten", "2 Millisekunden je Entscheidung", "3 Sekunden Prozessorzeit", "höchstens 100 KiB", "### Statischer Kontext ctx", "const Engine = (() => {"]) assert.ok(b.includes(part), part);
   assert.ok(!b.includes("DEIN BOTNAME"));
 });

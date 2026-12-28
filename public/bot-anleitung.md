@@ -117,7 +117,7 @@ Jeder Bot sieht beide Panzer, alle Projektile und die vollständige Karte, auch 
 |---|---:|
 | Laden der Datei und create(ctx) | je 2 Sekunden |
 | Eine einzelne Entscheidung | 1,5 Sekunden |
-| Alle Entscheidungen eines Duells zusammen | 5 Sekunden |
+| Alle Entscheidungen eines Duells zusammen | 5 Sekunden Prozessorzeit |
 | Arbeitsspeicher | rund 250 MB |
 | Dateigröße | 512 KiB |
 

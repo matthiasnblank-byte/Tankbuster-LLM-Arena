@@ -43,12 +43,13 @@ export default function Benchmark() {
 function Table({ bots }) {
   return (
     <div className="scroll"><table>
-      <thead><tr><th>#</th><th>Modell</th><th className="hide-s">Firma</th><th className="hide-s">Reihe</th><th className="hide-s">Reasoning</th><th className="r">Elo</th><th className="r">Quote</th></tr></thead>
+      <thead><tr><th>#</th><th>Modell</th><th className="hide-s">Firma</th><th className="hide-s">Reihe</th><th className="hide-s">Reasoning</th><th className="r hide-s">ms/Zug</th><th className="r">Elo</th><th className="r">Quote</th></tr></thead>
       <tbody>{bots.map(b => (
         <tr key={b.id} className={b.rank === 1 ? "first" : ""}>
           <td className="rank">{b.duels ? b.rank : "–"}</td>
           <td className="bot"><Link href={`/bot/${b.id}`}>{b.name}</Link>{b.house ? <small>Vergleichsgegner</small> : <small className="only-s">{b.company} · {b.family}</small>}</td>
           <td className="hide-s">{b.company}</td><td className="hide-s">{b.family}</td><td className="hide-s">{effortLabel(b.effort)}</td>
+          <td className="r hide-s">{b.duels ? b.stats.ms.toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "–"}</td>
           <td className="r elo">{b.duels ? <>{num(b.elo)}<small>±{b.pm}</small></> : <small>spielt gerade</small>}</td>
           <td className="r">{b.duels ? pct(b.rate) : "–"}</td>
         </tr>
