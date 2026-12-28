@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { fullPrompt } from "../lib/prompt.js";
+import { benchmarkPrompt, fullPrompt } from "../lib/prompt.js";
 
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const text = fullPrompt("Testname", read("public/bot-anleitung.md"), read("public/offline-arena.html"));
@@ -27,4 +27,10 @@ test("Mit dem kopierten Arena-Code lässt sich ein Bot wie beschrieben testen", 
   });
   assert.equal(results.length, 10);
   assert.ok(results.every(w => w === 0 || w === 1 || w === null));
+});
+
+test("Benchmark-Auftrag enthält alle Regeln und dieselben Unterlagen", () => {
+  const b = benchmarkPrompt(read("public/bot-anleitung.md"), read("public/offline-arena.html"));
+  for (const part of ["Kein Internet", "Systemprompt", "Keine anderen Chats", "Unteragenten", "### Statischer Kontext ctx", "const Engine = (() => {"]) assert.ok(b.includes(part), part);
+  assert.ok(!b.includes("DEIN BOTNAME"));
 });

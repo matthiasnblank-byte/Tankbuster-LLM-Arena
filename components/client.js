@@ -14,6 +14,8 @@ export async function api(path, options = {}) {
   return data;
 }
 
+export const openGames = s => s.queue.pending + s.queue.running;
+
 // Lädt den Arena-Stand und hält ihn aktuell. Solange Spiele offen sind, stößt jeder offene Browser die Warteschlange mit an.
 export function useArena() {
   const [state, setState] = useState(null), [error, setError] = useState(null);
@@ -26,7 +28,7 @@ export function useArena() {
       let wait = 60_000;
       if (!document.hidden) {
         const s = await refresh();
-        if (s && s.queue.pending + s.queue.running > 0) {
+        if (s && openGames(s) + openGames(s.benchmark) > 0) {
           wait = 3000;
           if (Date.now() - lastKick > 15_000) { lastKick = Date.now(); fetch("/api/work", { method: "POST" }).catch(() => {}); }
         }
@@ -60,10 +62,12 @@ export function CopyButton({ text, children, className = "btn", disabled }) {
   const [note, setNote] = useState("");
   return (
     <button type="button" className={className} disabled={disabled} aria-live="polite" onClick={async () => {
+      // Eine Funktion muss sofort Text liefern: Safari erlaubt das Kopieren nur direkt beim Klick.
+      const value = typeof text === "function" ? text() : text;
       let ok = true;
-      try { await navigator.clipboard.writeText(text); }
+      try { await navigator.clipboard.writeText(value); }
       catch {
-        const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select();
+        const t = document.createElement("textarea"); t.value = value; document.body.append(t); t.select();
         ok = document.execCommand("copy"); t.remove();
       }
       setNote(ok ? "Kopiert" : "Kopieren nicht möglich"); setTimeout(() => setNote(""), 2000);
