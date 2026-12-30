@@ -7,7 +7,7 @@ export default function Header() {
   return (
     <header className="top"><div className="wrap">
       <Link className="brand" href="/"><span className="mark" aria-hidden="true"><i /><i /><i /></span>TANKBUSTER</Link>
-      <nav aria-label="Hauptnavigation">{item("/", "Rangliste")}{item("/benchmark", "Benchmark")}{item("/arena", "Arena")}{item("/mitmachen", "Mitmachen")}</nav>
+      <nav aria-label="Hauptnavigation">{item("/", "Rangliste")}{item("/benchmark", "Benchmark")}{item("/arena", "Arena")}{item("/mitmachen", "Mitmachen")}<a href="/tankbuster-analyse.pdf">Analyse</a></nav>
     </div></header>
   );
 }

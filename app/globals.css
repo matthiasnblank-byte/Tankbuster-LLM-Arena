@@ -37,6 +37,11 @@ h3{font-size:16px;letter-spacing:-.01em}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:14px}
 .head+.muted{margin:-6px 0 14px;font-size:14px}
 .stack{display:grid;gap:16px;align-content:start;min-width:0}
+.analysis{display:flex;gap:22px;align-items:center;text-decoration:none;margin-bottom:16px;overflow:hidden}.analysis:hover{border-color:#778571}
+.analysis img{width:214px;height:120px;object-fit:cover;flex:none}.analysis span{display:grid;gap:5px;padding:12px 20px 12px 0}
+.analysis b{font-size:19px;letter-spacing:-.02em;line-height:1.25}.analysis small{color:var(--muted);font-size:15px;max-width:78ch}.analysis em{font-style:normal;font-weight:600;font-size:15px;color:var(--lime);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:480px){.top .wrap{gap:12px}.top nav{gap:0;flex:1;justify-content:space-between;min-width:0}.top nav a{font-size:clamp(11.5px,3.45vw,14px);letter-spacing:-.01em}}
+@media(max-width:620px){.analysis{gap:14px}.analysis img{width:104px;height:auto;align-self:stretch}.analysis small{display:none}}
 .home{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:16px;align-items:start}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
 .status{display:inline-flex;align-items:center;gap:8px;font:600 12.5px var(--mono);color:#d3e2bb;border:1px solid #526047;background:#253126;border-radius:20px;padding:5px 11px}

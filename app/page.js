@@ -17,6 +17,10 @@ export default function Home() {
           <Link className="btn primary" href="/mitmachen">Bot hochladen</Link>
         </div>
       </section>
+      <a className="panel analysis" href="/tankbuster-analyse.pdf">
+        <img src="/tankbuster-analyse.jpg" alt="" width="320" height="180" />
+        <span><b>Der Wettbewerb hat mitprogrammiert</b><small>Die Projektanalyse auf elf Folien: wie aus Faustregeln lernende Panzer wurden, was der Wettbewerb bewirkte und was wir daraus lernen.</small><em>PDF öffnen</em></span>
+      </a>
       <div className="home">
         <div className="stack">
           <Highlights state={state} />
