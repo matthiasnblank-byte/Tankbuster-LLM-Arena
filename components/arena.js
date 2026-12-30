@@ -97,7 +97,7 @@ export default function Arena() {
   const seedOk = /^\d{1,10}$/.test(seed) && Number(seed) <= 4294967295;
   const finished = done.length === total && done.length > 0, wa = score(0), wb = score(1);
   const leagues = state ? [["Trainierte Bots", state.bots], ["One-Shot-Benchmark", state.benchmark.bots.filter(x => !x.house)]] : [];
-  const known = leagues.flatMap(l => l[1]), nameOf = v => [...known, ...(state?.hidden ?? [])].find(x => String(x.vid) === v)?.name ?? "Frühere Version";
+  const known = leagues.flatMap(l => l[1]), nameOf = v => [...known, ...(state?.hidden ?? []), ...(state?.benched ?? [])].find(x => String(x.vid) === v)?.name ?? "Frühere Version";
   const select = (value, set, label, cls) => (
     <label className={cls}>{label}
       <select value={value} onChange={e => set(e.target.value)} disabled={!state}>

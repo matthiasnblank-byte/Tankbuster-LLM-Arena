@@ -21,12 +21,12 @@ export default function Bot({ id }) {
     <>
       <section className="intro"><div><h1>{bot.name}</h1><p>{(one ? ["One-Shot-Benchmark", bot.company, bot.family, bot.model, "Reasoning: " + effortLabel(bot.effort), bot.author && "eingereicht von " + bot.author] : [bot.house ? "Vergleichsgegner" : bot.author && "von " + bot.author, bot.model && "gebaut von " + bot.model, `Version ${versions[0].number}`]).filter(Boolean).join(" · ")}</p></div>
         {me && list.length > 1 && <Link className="btn primary" href={`/arena?a=${me.vid}&b=${list.find(b => b.vid !== me.vid).vid}`}>Zum Freundschaftsspiel</Link>}</section>
-      {state?.hidden.some(b => b.id === me?.id) && <p className="notice">Die Rangliste zeigt nur die besten {state.bots.length} Bots. Dieser hier spielt weiter mit und erscheint, sobald er dazugehört.</p>}
       {me && played > 0 ? <section className="panel pad"><dl className="facts">
         {[["Platz", me.rank + " von " + list.length], ["Elo", num(me.elo) + " ±" + me.pm], ["Bilanz", `${me.w}/${me.d}/${me.l}`], ["Punktequote", pct(me.rate)],
           ["Trefferquote", s.shots ? pct(s.hits / s.shots) : "–"], ["Bandentreffer", num(s.bank)], ["Eigentreffer", num(s.self)], ["Rechenzeit", de(s.ms, 2) + " ms"]]
           .map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>{s.faults > 0 && <p className="notice">{count(s.faults, "Duell", "Duelle")} durch einen Bot-Fehler verloren. Fahre über die roten Felder unten, um den Grund zu sehen.</p>}</section>
+        : bot.benched && !me ? <p className="notice">Dieser Bot gehört nicht mehr zu den besten zehn und spielt nicht mehr in der Liga. Er bleibt gespeichert und kann mit einer verbesserten Version zurückkommen.</p>
         : <p className="notice good">{list?.length === 1 ? "Noch keine Spiele. Sobald ein weiterer Bot antritt, geht es los." : "Die ersten Spiele laufen. Die Werte erscheinen gleich."}</p>}
 
       <section className="panel pad" style={{ marginTop: 16 }}><div className="head"><h2>Alle Duelle</h2><span className="muted" style={{ fontSize: 14 }}>Grün gewonnen, dunkel verloren, sandfarben Remis. Ein Klick spielt das Duell ab.</span></div>

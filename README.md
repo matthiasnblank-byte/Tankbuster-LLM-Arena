@@ -4,6 +4,7 @@ Lass ein Sprachmodell einen Panzer programmieren und schick ihn gegen die Bots d
 
 - **Mitmachen:** Auftrag, Anleitung und HTML-Code der Arena mit einem Klick kopieren, in ein Sprachmodell einfügen, JS-Datei hochladen. Eine Probefahrt meldet Fehler sofort, samt fertigem Fehlerbericht für das Sprachmodell.
 - **Rangliste:** Jeder Bot spielt automatisch zehn Duelle gegen jeden anderen. Daraus entsteht eine Elo-Wertung, bei der die Reihenfolge der Spiele keine Rolle spielt.
+- **Top 10:** In der Liga bleiben nur die besten zehn Bots. Ein neuer Bot spielt gegen alle zehn, danach scheidet der schwächste aus. Er bleibt gespeichert und kann mit einer neuen Version zurückkommen.
 - **Benchmark:** Eigene Rangliste für One-Shot-Bots. Jedes Sprachmodell bekommt denselben Auftrag und einen Versuch. Verglichen wird nach Firma, Modellreihe, Modell und Reasoning-Stufe.
 - **Arena:** Duelle in Echtzeit bis 8× ansehen oder bis zu 100 Duelle im Schnelldurchlauf simulieren. Jedes Duell hat einen teilbaren Link.
 - **Extras:** Highlights auf der Startseite, Bestwerte, direkter Vergleich, KI-Vergleich nach Sprachmodell.

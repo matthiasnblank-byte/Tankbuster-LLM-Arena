@@ -54,3 +54,37 @@ test("Alte Datenbank wird erweitert, beide Ranglisten bleiben getrennt", async (
   const t = await getState();
   assert.deepEqual([t.queue.pending, t.benchmark.queue.pending, t.rounds, t.benchmark.rounds], [0, 6, 2, 2]);
 });
+
+test("Nur die besten zehn bleiben in der Liga, der Rest pausiert gespeichert", async () => {
+  const { drain, getBot, getState, saveBot } = await import("../lib/arena.js");
+  const { getDb } = await import("../lib/db.js");
+  const db = await getDb();
+  // Schwach: steht still und schießt nie. Stark: der Standardbot.
+  const strong = fs.readFileSync(new URL("../bots/Standardbot.js", import.meta.url), "utf8");
+  const weak = n => `TankArena.register({apiVersion:1,name:"W",version:"${n}",create:function(){return function(){return {move:{x:0,y:0},aim:0,fire:false}}}});`;
+  const saved = [];
+  for (let i = 1; i <= 9; i++) saved.push(await saveBot({ name: "S" + i, source: strong + "//" + i }));
+  const loser = await saveBot({ name: "Schwach", source: weak(1) });
+  for (let i = 0; i < 5; i++) await drain();
+
+  const s = await getState(), out = s.benched.map(b => b.name);
+  assert.equal(s.bots.length, 10);
+  assert.equal(s.hidden.length, 0);
+  assert.deepEqual(out.sort(), ["Alt", "Schwach"]);
+  assert.ok(s.bots.every(b => b.duels === 9 * 20), "gewertet wird nur untereinander");
+  assert.equal(s.pairs.length, 45);
+  const first = s.bots.find(b => !b.house), top = await getBot(first.id);
+  assert.ok(!top.matches.some(m => out.includes(m.opponent)));
+  assert.equal(top.versions[0].w, first.w);
+  assert.ok(s.benchmark.bots.some(b => b.name === "Standardbot"));
+  assert.equal((await db.query("SELECT length(source) AS n FROM versions v JOIN bots b ON b.id = v.bot_id WHERE b.name = 'Schwach'"))[0].n > 50, true);
+
+  // Dieselbe Datei kommt nicht zurück, eine neue Version fordert die Liga heraus und nur gegen die zehn.
+  await assert.rejects(saveBot({ name: "Schwach", key: loser.key, source: weak(1) }), /ausgeschieden/);
+  await saveBot({ name: "Schwach", key: loser.key, source: weak(2) });
+  assert.equal((await getState()).queue.pending, 20);
+  for (let i = 0; i < 3; i++) await drain();
+  const t = await getState();
+  assert.deepEqual(t.bots.map(b => b.id).sort(), s.bots.map(b => b.id).sort());
+  assert.ok(t.benched.some(b => b.name === "Schwach"));
+});

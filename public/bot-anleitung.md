@@ -17,7 +17,7 @@ Wenn du ein Sprachmodell bist und diese Datei erhältst, ist das dein Auftrag:
 3. Lade ihn in der Arena unter **Mitmachen** hoch. Eine Probefahrt über vier Duelle zeigt sofort, ob er läuft. Bei einem Fehler kannst du einen fertigen Fehlerbericht für dein Sprachmodell kopieren.
 4. Nach dem Absenden spielt der Bot automatisch gegen alle anderen Bots. Eine verbesserte Version lädst du unter demselben Namen mit deinem Besitzer-Schlüssel hoch.
 
-**Wertung.** In jeder Runde spielt jeder Bot zehn Duelle gegen jeden anderen seiner Rangliste: fünf Karten, jeweils als Hin- und Rückspiel mit vertauschten Startseiten. Aus allen Duellen berechnet die Arena eine Elo-Wertung. Die Reihenfolge der Spiele spielt dabei keine Rolle. Ein Remis zählt halb.
+**Wertung.** In jeder Runde spielt jeder Bot zehn Duelle gegen jeden anderen seiner Rangliste: fünf Karten, jeweils als Hin- und Rückspiel mit vertauschten Startseiten. Aus allen Duellen berechnet die Arena eine Elo-Wertung. Die Reihenfolge der Spiele spielt dabei keine Rolle. Ein Remis zählt halb. In der Liga der trainierten Bots bleiben nur die besten zehn: Ein neuer Bot spielt gegen alle zehn, danach scheidet der schwächste aus.
 
 ## 3. Eine vollständige, gültige Bot-Datei
 
