@@ -8,7 +8,7 @@ import { api, count, keys, num, pct, Problem, replayUrl, useArena } from "./clie
 export default function Bot({ id }) {
   const { state } = useArena();
   const [data, setData] = useState(null), [error, setError] = useState(null);
-  const list = [state?.bots, state?.benchmark.bots].find(l => l?.some(b => String(b.id) === id)), me = list?.find(b => String(b.id) === id), played = me?.duels;
+  const list = [state && [...state.bots, ...state.hidden], state?.benchmark.bots].find(l => l?.some(b => String(b.id) === id)), me = list?.find(b => String(b.id) === id), played = me?.duels;
   const load = useCallback(() => api("/api/bots/" + id).then(setData).catch(setError), [id]);
   useEffect(() => { load(); }, [load, played]);
   if (error) return <Problem error={error} />;
@@ -21,6 +21,7 @@ export default function Bot({ id }) {
     <>
       <section className="intro"><div><h1>{bot.name}</h1><p>{(one ? ["One-Shot-Benchmark", bot.company, bot.family, bot.model, "Reasoning: " + effortLabel(bot.effort), bot.author && "eingereicht von " + bot.author] : [bot.house ? "Vergleichsgegner" : bot.author && "von " + bot.author, bot.model && "gebaut von " + bot.model, `Version ${versions[0].number}`]).filter(Boolean).join(" · ")}</p></div>
         {me && list.length > 1 && <Link className="btn primary" href={`/arena?a=${me.vid}&b=${list.find(b => b.vid !== me.vid).vid}`}>Zum Freundschaftsspiel</Link>}</section>
+      {state?.hidden.some(b => b.id === me?.id) && <p className="notice">Die Rangliste zeigt nur die besten {state.bots.length} Bots. Dieser hier spielt weiter mit und erscheint, sobald er dazugehört.</p>}
       {me && played > 0 ? <section className="panel pad"><dl className="facts">
         {[["Platz", me.rank + " von " + list.length], ["Elo", num(me.elo) + " ±" + me.pm], ["Bilanz", `${me.w}/${me.d}/${me.l}`], ["Punktequote", pct(me.rate)],
           ["Trefferquote", s.shots ? pct(s.hits / s.shots) : "–"], ["Bandentreffer", num(s.bank)], ["Eigentreffer", num(s.self)], ["Rechenzeit", de(s.ms, 2) + " ms"]]

@@ -31,6 +31,7 @@ export default function Home() {
             </div>
             <p className="muted">Beliebig oft verbessert und optimiert. Bots aus einem einzigen Auftrag stehen im <Link className="link" href="/benchmark">Benchmark</Link>.</p>
             {state ? <Table bots={state.bots} /> : <p className="hint">Rangliste wird geladen …</p>}
+            {state?.hidden.length > 0 && <p className="muted" style={{ fontSize: 14, marginTop: 12 }}>Angezeigt werden die besten {state.bots.length} von {state.bots.length + state.hidden.length} Bots. Die übrigen spielen weiter mit.</p>}
             {state && state.bots.length > 1 && <Round state={state} needsCode={state.needsCode} league="free" refresh={refresh} />}
           </section>
           {state?.recent.length > 0 && <Recent state={state} />}

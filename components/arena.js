@@ -65,8 +65,7 @@ export default function Arena() {
   const begin = kind => {
     setup.current = { a, b, seed, n };
     setResults([]); setProblem(null); setReplay(null); clearTimeout(next.current);
-    const pick = v => known.find(x => String(x.vid) === v)?.name ?? "Frühere Version";
-    setNames([pick(a), pick(b)]);
+    setNames([nameOf(a), nameOf(b)]);
     window.history.replaceState(null, "", "/arena");
     if (kind === "live") watch(0, true); else simulate();
   };
@@ -98,11 +97,11 @@ export default function Arena() {
   const seedOk = /^\d{1,10}$/.test(seed) && Number(seed) <= 4294967295;
   const finished = done.length === total && done.length > 0, wa = score(0), wb = score(1);
   const leagues = state ? [["Trainierte Bots", state.bots], ["One-Shot-Benchmark", state.benchmark.bots.filter(x => !x.house)]] : [];
-  const known = leagues.flatMap(l => l[1]);
+  const known = leagues.flatMap(l => l[1]), nameOf = v => [...known, ...(state?.hidden ?? [])].find(x => String(x.vid) === v)?.name ?? "Frühere Version";
   const select = (value, set, label, cls) => (
     <label className={cls}>{label}
       <select value={value} onChange={e => set(e.target.value)} disabled={!state}>
-        {value && !known.some(x => String(x.vid) === value) && <option value={value}>Frühere Version</option>}
+        {value && !known.some(x => String(x.vid) === value) && <option value={value}>{nameOf(value)}</option>}
         {leagues.map(([title, bots]) => bots.length > 0 && <optgroup key={title} label={title}>{bots.map(x => <option key={x.vid} value={x.vid}>{x.duels ? `${x.rank}. ` : ""}{x.name}</option>)}</optgroup>)}
       </select>
     </label>

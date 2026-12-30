@@ -58,7 +58,7 @@ function Steps({ one }) {
 
   const fault = check?.fault || (error && !check ? error.message : null);
   const report = `Dein Bot für die Tankbuster LLM Arena hat die Probefahrt nicht bestanden.\n\nFehlermeldung: ${fault}\n\nBitte behebe den Fehler und gib mir die vollständige, korrigierte JS-Datei zurück. Der aktuelle Code:\n\n${source}`;
-  const taken = !one && check && state?.bots.find(b => b.name.toLowerCase() === form.name.trim().toLowerCase());
+  const taken = !one && check && state && [...state.bots, ...state.hidden].find(b => b.name.toLowerCase() === form.name.trim().toLowerCase());
 
   const rivals = state?.benchmark.bots.filter(b => !b.house) ?? [], is = (a, b) => a.toLowerCase() === b.trim().toLowerCase();
   const peers = rivals.filter(b => is(b.company, form.company));
